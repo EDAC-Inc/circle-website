@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle Privacy &amp; Terms</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap">
+<style>
+  :root{
+    --navy:#1B2A4A;
+    --navy-m:#2A3F6A;
+    --gold:#B8860B;
+    --gold-l:#D4A017;
+    --gold-bg:#FDF6E3;
+    --bg:#F7F8FA;
+    --surface:#FFFFFF;
+    --ink:#1a1a2e;
+    --ink-muted:#6B7280;
+    --ink-faint:#626B7A;
+    --border:#E5E7EB;
+    /* Darker, text-safe gold for foreground use (links, labels, small text) — keeps the
+       same hue as --gold but meets 4.5:1 contrast against light backgrounds. */
+    --gold-d:#8A6408;
+    --accent:var(--gold-d);
+    --heading:var(--navy);
+    --link:var(--gold-d);
+    --warn-bg:var(--gold-bg);
+    --warn-border:var(--gold-l);
+    --warn-ink:#6B4E0A;
+    --num-bg:var(--gold-d);
+    --num-ink:#FFFFFF;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0F1626;
+      --surface:#1B2A4A;
+      --ink:#F2F1EC;
+      --ink-muted:rgba(242,241,236,0.62);
+      --ink-faint:rgba(242,241,236,0.4);
+      --border:rgba(255,255,255,0.14);
+      --accent:var(--gold-l);
+      --heading:#F2F1EC;
+      --link:var(--gold-l);
+      --warn-bg:rgba(212,160,23,0.14);
+      --warn-border:var(--gold-l);
+      --warn-ink:#F2E7C9;
+      --num-bg:var(--gold-l);
+      --num-ink:#1a1a2e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0F1626;
+    --surface:#1B2A4A;
+    --ink:#F2F1EC;
+    --ink-muted:rgba(242,241,236,0.62);
+    --ink-faint:rgba(242,241,236,0.4);
+    --border:rgba(255,255,255,0.14);
+    --accent:var(--gold-l);
+    --heading:#F2F1EC;
+    --link:var(--gold-l);
+    --warn-bg:rgba(212,160,23,0.14);
+    --warn-border:var(--gold-l);
+    --warn-ink:#F2E7C9;
+    --num-bg:var(--gold-l);
+    --num-ink:#1a1a2e;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Inter", ui-sans-serif, system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.65;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:"Lora", ui-serif, Georgia, serif;
+    font-weight:600;
+    color:var(--heading);
+    text-wrap:balance;
+  }
+  a{ color:var(--link); text-decoration-color:currentColor; }
+  a:focus-visible, .navlink:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  .eyebrow{
+    font-size:0.72rem;
+    font-weight:600;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+
+  /* ---- Masthead: fixed navy brand band, same in both themes ---- */
+  .masthead{
+    background:var(--navy);
+    position:relative;
+    overflow:hidden;
+  }
+  .masthead::before{
+    content:"";
+    position:absolute;
+    top:-120px; right:-100px;
+    width:400px; height:400px;
+    border-radius:50%;
+    border:1px solid rgba(184,134,11,0.18);
+    pointer-events:none;
+  }
+  .masthead::after{
+    content:"";
+    position:absolute;
+    top:-40px; right:-40px;
+    width:260px; height:260px;
+    border-radius:50%;
+    border:1px solid rgba(184,134,11,0.12);
+    pointer-events:none;
+  }
+  .masthead-inner{
+    max-width:1080px;
+    margin:0 auto;
+    padding:40px 32px 28px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    position:relative;
+    z-index:1;
+  }
+  .wordmark{
+    font-size:0.78rem;
+    font-weight:600;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--gold-l);
+    opacity:0.95;
+  }
+  .masthead h1{
+    color:#FFFFFF;
+    font-size:2.1rem;
+    margin:0;
+  }
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 18px;
+    align-items:center;
+    font-size:0.85rem;
+    color:rgba(255,255,255,0.55);
+  }
+  .meta-row a{ color:rgba(255,255,255,0.8); }
+
+  .doc-tabs{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:6px;
+  }
+  .doc-tabs a{
+    text-decoration:none;
+    color:#FFFFFF;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(212,160,23,0.35);
+    border-radius:50px;
+    padding:8px 18px;
+    font-size:0.85rem;
+    font-weight:500;
+    transition:background .15s ease;
+  }
+  .doc-tabs a:hover{ background:rgba(212,160,23,0.18); }
+
+  /* ---- Layout ---- */
+  .layout{
+    max-width:1080px;
+    margin:0 auto;
+    padding:40px 32px 100px;
+    display:grid;
+    grid-template-columns:210px minmax(0,1fr);
+    gap:56px;
+    align-items:start;
+  }
+  nav.toc{
+    position:sticky;
+    top:24px;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+  nav.toc .group-label{
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    color:var(--ink-faint);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  nav.toc ol{
+    list-style:none;
+    margin:0; padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    border-left:1px solid var(--border);
+  }
+  nav.toc a{
+    display:block;
+    text-decoration:none;
+    color:var(--ink-muted);
+    font-size:0.85rem;
+    padding:6px 0 6px 14px;
+    border-left:2px solid transparent;
+    margin-left:-1px;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  nav.toc a:hover{ color:var(--heading); border-left-color:var(--accent); }
+
+  main{ min-width:0; }
+  .doc{ margin-bottom:88px; }
+  .doc:last-child{ margin-bottom:0; }
+
+  .doc > .doc-head{
+    margin-bottom:30px;
+    padding-bottom:22px;
+    border-bottom:1px solid var(--border);
+  }
+  .doc > .doc-head .eyebrow{ display:block; margin-bottom:8px; }
+  .doc > .doc-head h2.doctitle{
+    font-size:1.7rem;
+    margin:0 0 10px;
+  }
+  .doc > .doc-head p{
+    margin:0;
+    color:var(--ink-muted);
+    max-width:62ch;
+  }
+
+  section.clause{
+    max-width:66ch;
+    margin-bottom:32px;
+    scroll-margin-top:24px;
+  }
+  section.clause h2{
+    font-size:1.15rem;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:0 0 12px;
+  }
+  section.clause h2 .num{
+    width:26px; height:26px;
+    border-radius:50%;
+    background:var(--num-bg);
+    color:var(--num-ink);
+    font-family:"Inter", sans-serif;
+    font-size:0.72rem;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:none;
+  }
+  section.clause h3{
+    font-size:1rem;
+    margin:20px 0 8px;
+    color:var(--heading);
+  }
+  section.clause p{ margin:0 0 12px; color:var(--ink); }
+  section.clause ul{
+    margin:0 0 12px;
+    padding-left:1.2em;
+  }
+  section.clause li{ margin-bottom:6px; }
+  section.clause li::marker{ color:var(--accent); }
+
+  .callout{
+    background:var(--warn-bg);
+    border:1px solid var(--warn-border);
+    border-radius:16px;
+    padding:18px 22px;
+    margin:0 0 18px;
+    max-width:66ch;
+  }
+  .callout .callout-label{
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    color:var(--warn-ink);
+    font-weight:700;
+    display:block;
+    margin-bottom:8px;
+    opacity:0.85;
+  }
+  .callout p{ margin:0; color:var(--warn-ink); }
+  .callout p + p{ margin-top:8px; }
+
+  .info-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px 20px;
+    margin:0 0 18px;
+    max-width:66ch;
+  }
+  .info-card .k{
+    font-size:0.68rem;
+    color:var(--accent);
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    font-weight:700;
+  }
+  .info-card .v{ margin-top:4px; color:var(--ink); }
+
+  table.simple{
+    border-collapse:collapse;
+    width:100%;
+    max-width:66ch;
+    margin:0 0 18px;
+    font-size:0.92rem;
+  }
+  table.simple th, table.simple td{
+    text-align:left;
+    padding:10px 12px;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+  }
+  table.simple th{
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    font-weight:700;
+  }
+
+  footer{
+    background:#111827;
+    padding:32px;
+    text-align:center;
+  }
+  footer .fw{
+    font-size:0.7rem;
+    font-weight:600;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,0.5);
+    margin-bottom:8px;
+  }
+  footer .fc{
+    font-size:0.8rem;
+    color:rgba(255,255,255,0.5);
+  }
+  footer .fc a{ color:rgba(255,255,255,0.75); text-decoration:underline; }
+  footer .fc a:hover{ color:#fff; }
+
+  @media (max-width:800px){
+    .layout{ grid-template-columns:1fr; gap:28px; }
+    nav.toc{ position:static; }
+    nav.toc ol{ display:flex; flex-wrap:wrap; gap:0 16px; border-left:none; }
+    nav.toc a{ border-left:none; padding:4px 0; }
+  }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="wordmark">Circle</span>
+    <h1>Privacy Policy &amp; Terms of Service</h1>
+    <div class="meta-row">
+      <span>Effective September 6, 2026</span>
+      <span>&middot;</span>
+      <span>Contact <a href="mailto:bparrott@gabbymyles.com">bparrott@gabbymyles.com</a></span>
+      <span>&middot;</span>
+      <span>Governed under the laws of Illinois, USA</span>
+    </div>
+    <div class="doc-tabs">
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#terms">Terms of Service</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div>
+      <div class="group-label">Privacy Policy</div>
+      <ol>
+        <li><a href="#p1">Who we are</a></li>
+        <li><a href="#p2">Information we collect</a></li>
+        <li><a href="#p3">How we use it</a></li>
+        <li><a href="#p4">How we share it</a></li>
+        <li><a href="#p5">Text &amp; call messaging</a></li>
+        <li><a href="#p6">Retention</a></li>
+        <li><a href="#p7">Security</a></li>
+        <li><a href="#p8">Your choices</a></li>
+        <li><a href="#p9">Children's privacy</a></li>
+        <li><a href="#p10">Not an emergency service</a></li>
+        <li><a href="#p11">Changes to this policy</a></li>
+        <li><a href="#p12">Contact</a></li>
+      </ol>
+    </div>
+    <div>
+      <div class="group-label">Terms of Service</div>
+      <ol>
+        <li><a href="#t1">Acceptance</a></li>
+        <li><a href="#t2">The service</a></li>
+        <li><a href="#t3">Eligibility</a></li>
+        <li><a href="#t4">Your account</a></li>
+        <li><a href="#t5">Defenders</a></li>
+        <li><a href="#t6">Not an emergency service</a></li>
+        <li><a href="#t7">Disclaimer</a></li>
+        <li><a href="#t8">Limitation of liability</a></li>
+        <li><a href="#t9">Indemnification</a></li>
+        <li><a href="#t10">Termination</a></li>
+        <li><a href="#t11">Governing law</a></li>
+        <li><a href="#t12">General</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ============ PRIVACY POLICY ============ -->
+    <article class="doc" id="privacy">
+      <div class="doc-head">
+        <span class="eyebrow">Document one</span>
+        <h2 class="doctitle">Privacy Policy</h2>
+        <p>This policy explains what information Circle collects, why, and the choices you have about it. Circle is a personal safety and wellness-check app: it watches for missed check-ins and lets your trusted contacts know if you may need help.</p>
+      </div>
+
+      <section class="clause" id="p1">
+        <h2><span class="num">1</span>Who we are</h2>
+        <p>Circle ("Circle," "we," "us," or "our") is operated by EDAC, Inc., a Delaware corporation. Circle is a product of EDAC, Inc.</p>
+      </section>
+
+      <section class="clause" id="p2">
+        <h2><span class="num">2</span>Information we collect</h2>
+        <table class="simple">
+          <tr><th>Category</th><th>What it includes</th></tr>
+          <tr><td>Account information</td><td>Your name, email address, and phone number.</td></tr>
+          <tr><td>Defender information</td><td>The name and phone number of each trusted contact you invite, and the notification preferences they choose.</td></tr>
+          <tr><td>Activity signals</td><td>On-device motion data and check-in timestamps used to determine whether you've been active, and the resulting status of your daily check-in.</td></tr>
+          <tr><td>Message records</td><td>A log that an alert was sent, to whom, and when — not the content of any reply.</td></tr>
+          <tr><td>Device &amp; technical data</td><td>Push-notification token, app version, and basic diagnostic logs used to keep the app working.</td></tr>
+        </table>
+      </section>
+
+      <section class="clause" id="p3">
+        <h2><span class="num">3</span>How we use it</h2>
+        <ul>
+          <li>To operate the check-in and alerting features the app is built around.</li>
+          <li>To notify your Defenders when you haven't checked in as expected.</li>
+          <li>To maintain, secure, and improve the app.</li>
+          <li>To communicate with you about your account.</li>
+          <li>To meet legal and regulatory obligations.</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="p4">
+        <h2><span class="num">4</span>How we share it</h2>
+        <p>We do not sell your information. We share it only as needed to run the service:</p>
+        <ul>
+          <li><strong>With your Defenders</strong> — limited to the alert itself (that you may need checking on), not your ongoing activity data or location history.</li>
+          <li><strong>With service providers</strong> who process data on our behalf under their own confidentiality and security obligations: Twilio (delivers SMS and phone-call alerts), Supabase (hosts our database and backend), and Apple/Google/Expo (deliver push notifications).</li>
+          <li><strong>When required by law</strong>, such as in response to a valid legal request.</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="p5">
+        <h2><span class="num">5</span>Text &amp; call messaging</h2>
+        <div class="info-card">
+          <div class="k">Consent</div>
+          <div class="v">Text messages and phone calls are optional. A Defender chooses whether to turn them on when accepting an invitation in the Circle app, and can turn them off at any time. If a Defender turns on text messages, they agree that Circle may send SMS text messages to the number provided, for the sole purpose of wellness-check alerts about the person who invited them.</div>
+        </div>
+        <ul>
+          <li>Message frequency varies — alerts are sent only when a check-in is missed, not on a schedule.</li>
+          <li>Message and data rates may apply, based on your carrier plan.</li>
+          <li>Reply <strong>STOP</strong> at any time to stop receiving messages, or <strong>HELP</strong> for assistance.</li>
+          <li>Consenting to receive messages is never a condition of using Circle, of being a Defender, or of any purchase.</li>
+          <li>We do not share mobile phone numbers or text-messaging opt-in data with third parties or affiliates for marketing or promotional purposes.</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="p6">
+        <h2><span class="num">6</span>Retention</h2>
+        <p>We keep your information for as long as your account is active. If you delete your account, we delete or anonymize your information within a reasonable period afterward, except where we're required to keep it longer by law.</p>
+      </section>
+
+      <section class="clause" id="p7">
+        <h2><span class="num">7</span>Security</h2>
+        <p>We use reasonable administrative, technical, and physical safeguards to protect your information. No method of storage or transmission is completely secure, and we can't guarantee absolute security.</p>
+      </section>
+
+      <section class="clause" id="p8">
+        <h2><span class="num">8</span>Your choices</h2>
+        <ul>
+          <li>Access, correct, or request deletion of your information by emailing <a href="mailto:bparrott@gabbymyles.com">bparrott@gabbymyles.com</a>.</li>
+          <li>Manage notification channels (text, call, or both) directly within the app.</li>
+          <li>Defenders may decline an invitation, or opt out of future messages at any time by replying STOP.</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="p9">
+        <h2><span class="num">9</span>Children's privacy</h2>
+        <p>Circle is not directed to children under 13, and we do not knowingly collect information from them.</p>
+      </section>
+
+      <section class="clause" id="p10">
+        <h2><span class="num">10</span>Not an emergency service</h2>
+        <div class="callout">
+          <span class="callout-label">Please read</span>
+          <p>Circle is a wellness-check and notification tool. It is not a substitute for emergency medical services and does not contact 911 or any emergency responder on your behalf.</p>
+          <p>Circle cannot guarantee that every situation requiring help will be detected, or that a Defender will see, receive, or act on a notification in time. In an emergency, call 911 or your local emergency number immediately.</p>
+        </div>
+      </section>
+
+      <section class="clause" id="p11">
+        <h2><span class="num">11</span>Changes to this policy</h2>
+        <p>We may update this policy as Circle evolves. We'll change the effective date above when we do, and post the updated policy at this same link.</p>
+      </section>
+
+      <section class="clause" id="p12">
+        <h2><span class="num">12</span>Contact</h2>
+        <p>Questions about this policy or your information: <a href="mailto:bparrott@gabbymyles.com">bparrott@gabbymyles.com</a>.</p>
+      </section>
+    </article>
+
+    <!-- ============ TERMS OF SERVICE ============ -->
+    <article class="doc" id="terms">
+      <div class="doc-head">
+        <span class="eyebrow">Document two</span>
+        <h2 class="doctitle">Terms of Service</h2>
+        <p>These terms govern your use of Circle. By creating an account, inviting a Defender, or accepting an invitation to be one, you agree to them.</p>
+      </div>
+
+      <section class="clause" id="t1">
+        <h2><span class="num">1</span>Acceptance</h2>
+        <p>By accessing or using Circle, you agree to be bound by these Terms and by our <a href="#privacy">Privacy Policy</a>. If you don't agree, please don't use the app.</p>
+      </section>
+
+      <section class="clause" id="t2">
+        <h2><span class="num">2</span>The service</h2>
+        <p>Circle is a personal wellness-check app. Users designate trusted contacts ("Defenders") who are notified if the user doesn't check in as expected. Features, notification behavior, and how the service works may change over time as we improve it.</p>
+      </section>
+
+      <section class="clause" id="t3">
+        <h2><span class="num">3</span>Eligibility</h2>
+        <p>Circle is intended for users 18 years of age or older. By creating an account, you confirm that you meet this requirement.</p>
+      </section>
+
+      <section class="clause" id="t4">
+        <h2><span class="num">4</span>Your account</h2>
+        <ul>
+          <li>You're responsible for the accuracy of the information you provide, including keeping your Defenders' contact information current.</li>
+          <li>You're responsible for keeping your device and account secure.</li>
+          <li>You agree not to use Circle to harass, impersonate, or provide false information about any person.</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="t5">
+        <h2><span class="num">5</span>Defenders</h2>
+        <p>By accepting a Defender invitation, you agree to receive wellness-check alerts as described in our <a href="#p5">Privacy Policy</a>. You may decline an invitation or stop receiving alerts at any time. Circle does not verify that a Defender is willing or able to respond to an alert, and cannot guarantee a Defender's response time or availability.</p>
+      </section>
+
+      <section class="clause" id="t6">
+        <h2><span class="num">6</span>Not an emergency service</h2>
+        <div class="callout">
+          <span class="callout-label">Please read</span>
+          <p>Circle does not replace emergency services. It does not contact 911 or emergency responders, and it cannot guarantee that a missed check-in will be detected or that a Defender will respond in time. Always call 911 or your local emergency number in a genuine emergency.</p>
+        </div>
+      </section>
+
+      <section class="clause" id="t7">
+        <h2><span class="num">7</span>Disclaimer of warranties</h2>
+        <p>Circle is provided "as is" and "as available," without warranties of any kind, express or implied, including that it will be uninterrupted, error-free, or that it will detect, deliver, or result in a timely response to any alert.</p>
+      </section>
+
+      <section class="clause" id="t8">
+        <h2><span class="num">8</span>Limitation of liability</h2>
+        <p>To the maximum extent permitted by law, Circle and its founders and operators are not liable for any indirect, incidental, or consequential damages, or for any harm arising from a missed, delayed, or undelivered alert, or from a Defender's action or inaction. Our total liability for any claim relating to the service is limited to the amount, if any, you paid to use it in the twelve months before the claim arose.</p>
+      </section>
+
+      <section class="clause" id="t9">
+        <h2><span class="num">9</span>Indemnification</h2>
+        <p>You agree to indemnify and hold Circle, its founders, and operators harmless from any claim arising from your misuse of the service or violation of these Terms.</p>
+      </section>
+
+      <section class="clause" id="t10">
+        <h2><span class="num">10</span>Termination</h2>
+        <p>You may stop using Circle and delete your account at any time. We may suspend or terminate access for violation of these Terms.</p>
+      </section>
+
+      <section class="clause" id="t11">
+        <h2><span class="num">11</span>Governing law</h2>
+        <p>These Terms are governed by the laws of the State of Illinois, without regard to its conflict-of-law principles, and any dispute will be resolved in the courts located there.</p>
+      </section>
+
+      <section class="clause" id="t12">
+        <h2><span class="num">12</span>General</h2>
+        <p>If any part of these Terms is found unenforceable, the rest remains in effect. These Terms, together with our Privacy Policy, are the entire agreement between you and Circle regarding the service. Questions: <a href="mailto:bparrott@gabbymyles.com">bparrott@gabbymyles.com</a>.</p>
+      </section>
+    </article>
+  </main>
+</div>
+
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="fw">Circle</p>
+  <p class="fc">&copy; 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="fc"><a href="https://everyonedeservesacircle.com">everyonedeservesacircle.com</a> · Patent pending.</p>
+</footer>
+
+</body>
+</html>

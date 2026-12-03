@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circle Investor Package</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Figtree:wght@300;400;500;600&display=swap">
+<style>
+:root {
+  --bg: #1B2A4A;
+  --bg-raised: #16243F;
+  --bg-card: #1F3258;
+  --bg-glass: rgba(212,160,23,0.06);
+  --fg: #FFFFFF;
+  --fg-muted: rgba(255,255,255,0.58);
+  --fg-dim: rgba(255,255,255,0.32);
+  --accent: #D4A017;
+  --accent-dim: rgba(184,134,11,0.16);
+  --border: rgba(212,160,23,0.28);
+  --border-subtle: rgba(255,255,255,0.07);
+  --gold: #D4A017;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-d: 'Fraunces', Georgia, serif;
+  --font-b: 'Figtree', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-b);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+h1,h2,h3,h4 { font-family: var(--font-d); font-weight: 300; letter-spacing: -0.02em; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(2.6rem,7vw,5rem); }
+h2 { font-size: clamp(1.8rem,4vw,2.8rem); }
+h3 { font-size: clamp(1.2rem,2.5vw,1.55rem); }
+p { max-width: 64ch; }
+.eyebrow { font-family: var(--font-b); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 1.1rem; line-height: 1.65; color: var(--fg-muted); max-width: 58ch; }
+em { font-style: italic; }
+strong { font-weight: 600; color: var(--fg); }
+.num { font-variant-numeric: tabular-nums; }
+
+.section { padding-block: 72px; border-bottom: 1px solid var(--border-subtle); }
+.section:last-of-type { border-bottom: none; }
+.inner { max-width: 960px; margin: 0 auto; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+@media(max-width:680px) { .grid-2,.grid-3 { grid-template-columns: 1fr; } .section { padding-block: 52px; } }
+
+/* Hero */
+.hero-inner { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: start; }
+@media(max-width:700px) { .hero-inner { grid-template-columns: 1fr; } }
+.badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-dim); border: 1px solid var(--border); border-radius: 100px; padding: 5px 14px; font-size: 0.72rem; font-weight: 600; color: var(--accent); margin-bottom: 28px; letter-spacing: 0.04em; }
+.badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+.hero { padding-block: 72px 56px; border-bottom: 1px solid var(--border); background: radial-gradient(ellipse 70% 55% at 65% 30%,rgba(212,160,23,0.07),transparent 70%); }
+.hero-tagline { font-family: var(--font-d); font-style: italic; font-size: 1.2rem; font-weight: 300; color: var(--fg-muted); margin-bottom: 28px; max-width: 50ch; }
+.terms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; min-width: 250px; }
+.term { padding: 18px 20px; background: var(--bg-card); }
+.term:nth-child(even) { background: var(--bg-raised); }
+.term-l { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-dim); margin-bottom: 4px; }
+.term-v { font-family: var(--font-d); font-size: 1.45rem; color: var(--accent); line-height: 1.1; }
+.term-s { font-size: 0.68rem; color: var(--fg-muted); margin-top: 2px; }
+
+/* Cards */
+.card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 24px; }
+.card-teal { border-color: var(--border); background: var(--bg-glass); }
+.divider { width: 36px; height: 2px; background: var(--accent); margin-block: 20px; border-radius: 1px; opacity: 0.5; }
+
+/* Stats */
+.stat-row { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 36px; }
+.stat-block { flex: 1; min-width: 160px; background: var(--bg-card); border-radius: var(--radius-sm); padding: 22px; border: 1px solid var(--border-subtle); }
+.stat-n { font-family: var(--font-d); font-size: 2.5rem; font-weight: 300; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+.stat-d { font-size: 0.83rem; color: var(--fg-muted); line-height: 1.4; }
+
+/* NOT/IS */
+.not-is { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; border-radius: var(--radius); overflow: hidden; }
+.ni-col { padding: 18px 22px; }
+.ni-col.not { background: rgba(255,255,255,0.03); }
+.ni-col.is { background: var(--bg-glass); }
+.ni-head { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 12px; color: var(--fg-dim); }
+.ni-item { padding: 7px 0; border-bottom: 1px solid var(--border-subtle); font-size: 0.875rem; color: var(--fg-muted); display: flex; align-items: center; gap: 8px; }
+.ni-item:last-child { border-bottom: none; }
+.ni-col.is .ni-item { color: var(--accent); }
+
+/* Cascade */
+.cascade { display: flex; flex-direction: column; gap: 2px; }
+.tier { display: grid; grid-template-columns: 74px 1fr; border-radius: var(--radius-sm); overflow: hidden; }
+.tier-lbl { padding: 14px 8px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+.tier-body { padding: 14px 18px; }
+.tier-name { font-weight: 600; font-size: 0.875rem; margin-bottom: 2px; }
+.tier-detail { font-size: 0.775rem; opacity: 0.7; }
+.t0 { background: rgba(28,58,42,0.4); } .t0 .tier-lbl { background: #1C3A2A; } .t0 .tier-name { color: #4ade80; }
+.t1 { background: rgba(30,50,25,0.4); } .t1 .tier-lbl { background: #1E3219; } .t1 .tier-name { color: #86efac; }
+.t2 { background: rgba(58,46,20,0.4); } .t2 .tier-lbl { background: #3A2E14; } .t2 .tier-name { color: #fcd34d; }
+.t3 { background: rgba(58,26,18,0.4); } .t3 .tier-lbl { background: #3A1A12; } .t3 .tier-name { color: #fb923c; }
+.t4 { background: rgba(42,12,12,0.4); } .t4 .tier-lbl { background: #2A0C0C; } .t4 .tier-name { color: #f87171; }
+
+/* Loop */
+.loop { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.loop-node { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 28px; text-align: center; min-width: 210px; }
+.loop-node h4 { font-family: var(--font-d); font-size: 1.15rem; font-weight: 400; color: var(--accent); }
+.loop-node p { font-size: 0.78rem; color: var(--fg-muted); margin-top: 4px; max-width: none; }
+.loop-arrow { color: var(--accent); font-size: 1.4rem; line-height: 1; padding: 3px 0; opacity: 0.55; }
+.loop-badge { background: var(--accent); color: #1B2A4A; font-size: 0.68rem; font-weight: 700; padding: 4px 14px; border-radius: 100px; margin-top: 12px; display: inline-block; }
+
+/* Gift */
+.gift-card { background: linear-gradient(135deg,var(--bg-card),rgba(212,160,23,0.05)); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; position: relative; overflow: hidden; }
+.gift-card::before { content: '◎'; position: absolute; right: 20px; top: 16px; font-size: 3.5rem; color: var(--accent); opacity: 0.07; }
+.gift-scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.gift-tag { background: var(--bg-raised); border: 1px solid var(--border-subtle); border-radius: 100px; padding: 5px 14px; font-size: 0.78rem; color: var(--fg-muted); font-style: italic; }
+
+/* Market bars */
+.tam-visual { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.tam-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tam-bar { width: 72px; border-radius: 6px 6px 0 0; }
+.b-tam { height: 110px; background: linear-gradient(180deg,var(--accent),rgba(212,160,23,0.4)); }
+.b-sam { height: 72px; background: linear-gradient(180deg,rgba(212,160,23,0.7),rgba(212,160,23,0.25)); }
+.b-som { height: 36px; background: rgba(212,160,23,0.3); }
+.tam-num { font-family: var(--font-d); font-size: 1.05rem; color: var(--accent); font-weight: 300; }
+.tam-lbl { font-size: 0.68rem; font-weight: 600; color: var(--fg-muted); }
+
+/* Whitespace chart */
+.ws-chart { position: relative; background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border-subtle); padding: 36px; aspect-ratio: 1.25; max-width: 420px; overflow: hidden; }
+.ws-ax-h,.ws-ax-v { position: absolute; background: var(--border-subtle); }
+.ws-ax-h { left: 0; right: 0; top: 50%; height: 1px; }
+.ws-ax-v { top: 0; bottom: 0; left: 50%; width: 1px; }
+.wsl { position: absolute; font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-dim); }
+.wsd { position: absolute; transform: translate(-50%,-50%); }
+.wsd-dot { width: 9px; height: 9px; border-radius: 50%; background: #4b5563; }
+.wsd-name { font-size: 0.6rem; color: var(--fg-dim); white-space: nowrap; margin-top: 4px; text-align: center; }
+.ws-circle { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px rgba(212,160,23,0.55); }
+.ws-clbl { font-size: 0.75rem; font-weight: 600; color: var(--accent); white-space: nowrap; margin-top: 4px; text-align: center; }
+
+/* Plan cards */
+.plan-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:560px) { .plan-cards { grid-template-columns: 1fr; } }
+.plan-card { border-radius: var(--radius); border: 1px solid var(--border-subtle); padding: 26px; background: var(--bg-card); }
+.plan-card.feat { border-color: var(--accent); background: linear-gradient(135deg,var(--bg-card),rgba(212,160,23,0.05)); }
+.plan-price { font-family: var(--font-d); font-size: 2.2rem; font-weight: 300; line-height: 1; margin-block: 10px 4px; }
+.plan-sub { font-size: 0.85rem; color: var(--fg-muted); }
+.plan-tag { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--accent); margin-bottom: 18px; display: block; }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.plan-features li { font-size: 0.85rem; color: var(--fg-muted); padding-left: 18px; position: relative; }
+.plan-features li::before { content: '–'; position: absolute; left: 0; color: var(--accent); }
+.plan-note { font-size: 0.78rem; color: var(--fg-dim); margin-top: 14px; font-style: italic; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.855rem; }
+.data-table thead tr { border-bottom: 1px solid var(--border-subtle); }
+.data-table th { padding: 10px 14px; text-align: left; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-dim); font-weight: 600; }
+.data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--fg-muted); }
+.data-table td:first-child { color: var(--fg); font-weight: 500; }
+.data-table td.hi { color: var(--accent); font-weight: 600; }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* Phases */
+.phase-list { display: flex; flex-direction: column; gap: 2px; }
+.phase { border-radius: var(--radius-sm); overflow: hidden; }
+.phase-hdr { display: grid; grid-template-columns: 80px 1fr; }
+.phase-num { padding: 18px; background: var(--accent-dim); color: var(--accent); font-family: var(--font-d); font-size: 1.3rem; font-weight: 300; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); }
+.phase-meta { padding: 18px 22px; background: var(--bg-card); }
+.phase-mt { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-dim); }
+.phase-title { font-weight: 600; font-size: 0.95rem; margin-top: 2px; }
+.phase-body { padding: 14px 22px 18px; background: var(--bg-raised); border-top: 1px solid var(--border-subtle); font-size: 0.855rem; color: var(--fg-muted); line-height: 1.65; }
+
+/* Funds */
+.funds-list { display: flex; flex-direction: column; gap: 12px; }
+.fund-row { display: grid; grid-template-columns: 1fr auto 52px; gap: 16px; align-items: center; }
+.fund-bw { height: 3px; background: var(--bg-raised); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.fund-b { height: 100%; background: var(--accent); border-radius: 2px; }
+.fund-n { font-size: 0.855rem; color: var(--fg-muted); }
+.fund-a { font-family: var(--font-d); font-size: 0.95rem; color: var(--fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fund-p { font-size: 0.72rem; color: var(--fg-dim); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Returns */
+.ret-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; max-width: 500px; border-radius: var(--radius); overflow: hidden; }
+.ret-cell { padding: 18px 16px; background: var(--bg-card); text-align: center; }
+.ret-cell.hdr { background: var(--bg-raised); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-dim); }
+.ret-cell.hl { background: linear-gradient(135deg,rgba(212,160,23,0.1),rgba(212,160,23,0.04)); border: 1px solid var(--border); }
+.ret-exit { font-family: var(--font-d); font-size: 1.25rem; font-weight: 300; color: var(--fg); }
+.ret-amt { font-family: var(--font-d); font-size: 1.15rem; font-weight: 400; color: var(--accent); }
+.ret-mult { font-size: 0.72rem; font-weight: 600; color: var(--gold); margin-top: 4px; }
+
+/* Moat cards */
+.moat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:580px) { .moat-grid { grid-template-columns: 1fr; } }
+.moat-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 22px; }
+.moat-icon { font-size: 1.3rem; margin-bottom: 10px; }
+.moat-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
+.moat-body { font-size: 0.81rem; color: var(--fg-muted); line-height: 1.55; }
+
+/* Triggers */
+.trigger-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.trigger-item { display: flex; align-items: center; gap: 12px; background: var(--bg-card); border-radius: var(--radius-sm); padding: 12px 16px; font-size: 0.855rem; }
+.trigger-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+/* Ask */
+.ask-big { font-family: var(--font-d); font-size: clamp(3.2rem,8vw,5.5rem); font-weight: 300; color: var(--accent); line-height: 1; letter-spacing: -0.03em; }
+.safe-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.safe-tag { background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px; padding: 7px 16px; font-size: 0.78rem; }
+.safe-tag strong { color: var(--accent); }
+
+/* Footer */
+.footer { padding-block: 44px; border-top: 1px solid var(--border-subtle); }
+.footer-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+.footer-logo { font-family: var(--font-d); font-size: 1.35rem; font-weight: 300; }
+.footer-logo em { color: var(--accent); font-style: italic; }
+.footer-meta { font-size: 0.72rem; color: var(--fg-dim); text-align: right; line-height: 1.8; }
+.conf-bar { text-align: center; padding: 9px; background: var(--bg-card); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-dim); border-bottom: 1px solid var(--border-subtle); }
+</style>
+</head>
+<body>
+
+<div class="conf-bar">Circle Investor Package v1.2 &nbsp;·&nbsp; Confidential &nbsp;·&nbsp; Friends &amp; Family Raise</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="badge"><span class="badge-dot"></span> Friends &amp; Family SAFE Raise</div>
+      <h1>Everyone deserves<br>a <em style="color:var(--accent)">Circle.</em></h1>
+      <p class="hero-tagline">"When life suddenly goes quiet,<br>someone will notice."</p>
+      <p class="lead">Circle is building the world's first trusted human safety net platform — helping people intentionally create Circles of trusted individuals who notice when life unexpectedly goes quiet.</p>
+    </div>
+    <div>
+      <div class="terms-grid">
+        <div class="term">
+          <div class="term-l">Raise</div>
+          <div class="term-v">$250K</div>
+          <div class="term-s">SAFE · YC standard</div>
+        </div>
+        <div class="term">
+          <div class="term-l">Valuation Cap</div>
+          <div class="term-v">$7.5M</div>
+          <div class="term-s">Post-money</div>
+        </div>
+        <div class="term">
+          <div class="term-l">Min Check</div>
+          <div class="term-v">$5K</div>
+          <div class="term-s">Pro-rata included</div>
+        </div>
+        <div class="term">
+          <div class="term-l">Min / Max</div>
+          <div class="term-v">$150K</div>
+          <div class="term-s">Up to $300K</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">The Problem</div>
+    <div class="divider"></div>
+    <h2>Nobody built the infrastructure<br>for human awareness.</h2>
+    <p class="lead" style="margin-block:18px 36px">Most people assume someone would notice if something went wrong. Often nobody does — not because people don't care, but because no one created the infrastructure to support that care.</p>
+    <div class="stat-row">
+      <div class="stat-block">
+        <div class="stat-n">54M</div>
+        <div class="stat-d">US adults living alone — with no reliable signal for when something is wrong</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-n">53M</div>
+        <div class="stat-d">Primary caregivers of aging parents, worrying daily without a signal</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-n">72%</div>
+        <div class="stat-d">Of adult children report frequent worry about a parent who lives alone</div>
+      </div>
+    </div>
+    <h3 style="margin-bottom:18px">What Circle is — and isn't</h3>
+    <div class="not-is">
+      <div class="ni-col not">
+        <div class="ni-head">Circle is NOT</div>
+        <div class="ni-item">× Monitoring or surveillance</div>
+        <div class="ni-item">× Emergency response dispatch</div>
+        <div class="ni-item">× Medical diagnosis</div>
+        <div class="ni-item">× A replacement for human care</div>
+      </div>
+      <div class="ni-col is">
+        <div class="ni-head">Circle IS</div>
+        <div class="ni-item">✓ Awareness when life goes quiet</div>
+        <div class="ni-item">✓ Trusted human connection</div>
+        <div class="ni-item">✓ Intentional safety nets</div>
+        <div class="ni-item">✓ Relationships that notice</div>
+      </div>
+    </div>
+    <p style="margin-top:18px;font-size:0.855rem;color:var(--fg-muted);font-style:italic">"Your phone already knows your daily patterns. Circle simply pays attention to them."</p>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">The Solution</div>
+    <div class="divider"></div>
+    <h2>Passive awareness.<br>Human care.</h2>
+    <p class="lead" style="margin-block:18px 36px">Circle detects when a phone hasn't moved during hours it normally would — and alerts trusted contacts called Defenders. No button. No daily tap. No strangers.</p>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--fg-dim);margin-bottom:14px">Tiered Escalation Cascade</div>
+        <div class="cascade">
+          <div class="tier t0"><div class="tier-lbl">Stable</div><div class="tier-body"><div class="tier-name">Normal activity</div><div class="tier-detail">Phone moving as expected — no alerts</div></div></div>
+          <div class="tier t1"><div class="tier-lbl">Notice</div><div class="tier-body"><div class="tier-name">Mild deviation</div><div class="tier-detail">App monitors more closely; no alert yet</div></div></div>
+          <div class="tier t2"><div class="tier-lbl">Concern</div><div class="tier-body"><div class="tier-name">Push notification — 30 min</div><div class="tier-detail">Push + in-app to Defenders; Member can dismiss</div></div></div>
+          <div class="tier t3"><div class="tier-lbl">Urgent</div><div class="tier-body"><div class="tier-name">Push + SMS to all Defenders</div><div class="tier-detail">Escalated to all contacts; text message sent</div></div></div>
+          <div class="tier t4"><div class="tier-lbl">Critical</div><div class="tier-body"><div class="tier-name">Push + SMS + Call</div><div class="tier-detail">Maximum alert — Defenders decide next action</div></div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--fg-dim);margin-bottom:14px">Zero Friction Design</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="card"><strong>No button to press</strong><br><span style="font-size:0.83rem;color:var(--fg-muted)">Circle works in the background. Members live their normal lives.</span></div>
+          <div class="card"><strong>No daily tap required</strong><br><span style="font-size:0.83rem;color:var(--fg-muted)">Passive detection never becomes a burden.</span></div>
+          <div class="card"><strong>No strangers, no dispatch</strong><br><span style="font-size:0.83rem;color:var(--fg-muted)">Only people you trust receive alerts. Humans decide what to do.</span></div>
+          <div class="card card-teal"><strong style="color:var(--accent)">Technology creates awareness.<br>People provide the care.</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Market Opportunity</div>
+    <div class="divider"></div>
+    <h2>$12B+ addressable market.<br>0 direct competitors.</h2>
+    <div class="grid-2" style="margin-top:36px;align-items:start">
+      <div>
+        <div class="tam-visual" style="margin-bottom:28px">
+          <div class="tam-wrap"><div class="tam-bar b-tam"></div><div class="tam-num">$12B+</div><div class="tam-lbl">TAM</div></div>
+          <div class="tam-wrap"><div class="tam-bar b-sam"></div><div class="tam-num">$1.65B</div><div class="tam-lbl">SAM</div></div>
+          <div class="tam-wrap"><div class="tam-bar b-som"></div><div class="tam-num">$3.2M</div><div class="tam-lbl">SOM</div></div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--fg-dim)">SAM = US at $59/yr for ~28M most likely buyers. SOM = 3-year ARR with 50K members.</p>
+      </div>
+      <div>
+        <p class="lead" style="font-size:1rem;margin-bottom:18px">The personal safety and wellness monitoring market is large but poorly served at the intersection of passive awareness and trusted human connection.</p>
+        <div class="card card-teal">
+          <p style="font-size:0.875rem;line-height:1.65">Existing solutions force a choice: technology that detects but doesn't connect people, or human networks requiring active daily effort.<br><br>Circle is the only platform combining passive, automatic awareness with human-centered care. <strong>No competitor operates in this quadrant.</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITIVE -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Competitive Landscape</div>
+    <div class="divider"></div>
+    <h2>The white space<br>nobody owns.</h2>
+    <div class="grid-2" style="margin-top:36px;align-items:start;gap:40px">
+      <div>
+        <div class="ws-chart">
+          <div class="ws-ax-h"></div>
+          <div class="ws-ax-v"></div>
+          <div class="wsl" style="right:8px;top:calc(50% - 16px)">Human →</div>
+          <div class="wsl" style="left:8px;top:calc(50% - 16px)">← Tech</div>
+          <div class="wsl" style="top:8px;left:calc(50% + 8px)">Auto ↑</div>
+          <div class="wsl" style="bottom:8px;left:calc(50% + 8px)">↓ Manual</div>
+          <div class="wsd" style="left:20%;top:75%"><div class="wsd-dot"></div><div class="wsd-name">Life Alert</div></div>
+          <div class="wsd" style="left:65%;top:78%"><div class="wsd-dot"></div><div class="wsd-name">Check-in Apps</div></div>
+          <div class="wsd" style="left:22%;top:28%"><div class="wsd-dot"></div><div class="wsd-name">Apple Watch</div></div>
+          <div class="wsd" style="left:32%;top:48%"><div class="wsd-dot"></div><div class="wsd-name">Remote Mon.</div></div>
+          <div class="wsd" style="left:70%;top:72%"><div class="wsd-dot"></div><div class="wsd-name">Caregiver Apps</div></div>
+          <div class="wsd" style="left:78%;top:22%"><div class="ws-circle"></div><div class="ws-clbl">● Circle</div></div>
+        </div>
+        <p style="font-size:0.72rem;color:var(--fg-dim);margin-top:10px">Axes: Awareness model (manual→automatic) × Care model (tech→human)</p>
+      </div>
+      <div>
+        <div class="table-wrap" style="margin-bottom:18px">
+          <table class="data-table">
+            <thead><tr><th>Product</th><th>Awareness</th><th>Effort</th></tr></thead>
+            <tbody>
+              <tr><td>Life Alert</td><td>Button press</td><td>High</td></tr>
+              <tr><td>Check-in apps</td><td>Manual tap</td><td>Daily</td></tr>
+              <tr><td>Apple Watch</td><td>Sensor / 911</td><td>Low (wearable)</td></tr>
+              <tr><td>Remote monitoring</td><td>Sensor</td><td>Subscription</td></tr>
+              <tr><td>Caregiver apps</td><td>Manual coord.</td><td>Very high</td></tr>
+              <tr><td class="hi">Circle</td><td class="hi">Passive / auto</td><td class="hi">None</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card card-teal">
+          <p style="font-size:0.855rem;line-height:1.6">Circle's defensibility is not technical — it is relational. The Defender–Member network creates compounding switching costs that grow with every relationship added.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GROWTH -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Growth Engine</div>
+    <div class="divider"></div>
+    <h2>Circle is not an app.<br>It's a network.</h2>
+    <p class="lead" style="margin-block:18px 36px">Circle grows like no other safety app because its core mechanic creates compounding distribution. Every Member generates Defenders — and every Defender is a future Member.</p>
+    <div class="grid-2" style="align-items:start;gap:40px">
+      <div>
+        <div class="loop">
+          <div class="loop-node"><h4>Member</h4><p>Signs up, invites trusted contacts as Defenders</p></div>
+          <div class="loop-arrow">↓</div>
+          <div class="loop-node"><h4>Defenders</h4><p>Receive alerts, experience the product firsthand</p></div>
+          <div class="loop-arrow">↓</div>
+          <div class="loop-node"><h4>New Members</h4><p>Defenders convert, invite their own Defenders</p></div>
+          <div class="loop-arrow">↻</div>
+          <p style="font-size:0.78rem;color:var(--fg-dim);text-align:center">The loop compounds</p>
+        </div>
+        <div style="margin-top:18px;text-align:center">
+          <div class="loop-badge">Key metric: 15%+ Defender→Member conversion in 90 days validates the network-effect thesis</div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <p style="font-size:0.83rem;color:var(--fg-muted)">At 15% conversion: every <strong>1,000 Members</strong> generates <strong>150 new Member conversions</strong> from their Defenders — zero paid acquisition.</p>
+        </div>
+      </div>
+      <div>
+        <div class="gift-card">
+          <div class="eyebrow" style="margin-bottom:10px">Gift a Circle™</div>
+          <h3 style="font-size:1.3rem;margin-bottom:10px">"I gave my dad a Circle for Father's Day."</h3>
+          <p style="font-size:0.875rem;color:var(--fg-muted);line-height:1.65">Gift a Circle™ is simultaneously a growth feature, a retention feature, a conversion feature, and a mission feature.<br><br>Every gift creates two network nodes: a new Member and a new Defender. The gift <em>is</em> the ad, the growth loop, and the mission in one moment. It should be prominent in the app UI — not buried in settings.</p>
+          <div class="gift-scenarios">
+            <span class="gift-tag">Daughter gifts Dad a Circle</span>
+            <span class="gift-tag">Friend gifts recovering patient</span>
+            <span class="gift-tag">Employer wellness benefit</span>
+            <span class="gift-tag">Husband gifts Wife a Circle</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Pricing Strategy</div>
+    <div class="divider"></div>
+    <h2>Two tiers. Direct-first<br>distribution.</h2>
+    <p class="lead" style="margin-block:18px 28px">No free tier. Annual billing — advertised as a simple monthly equivalent. 70% of subscribers acquired direct through edac.app — the app guides users to web checkout, preserving full margin. 30% through App Store and Google Play (15% fee).</p>
+    <div class="plan-cards">
+      <div class="plan-card">
+        <div class="eyebrow">Circle Basic</div>
+        <div class="plan-price">$5 <span class="plan-sub">/mo</span></div>
+        <span class="plan-tag">Essential monitoring</span>
+        <ul class="plan-features">
+          <li>1 Member</li>
+          <li>1 Defender</li>
+          <li>Core awareness engine</li>
+          <li>Push + SMS at Critical</li>
+          <li>Gift a Circle™ eligible</li>
+        </ul>
+        <p class="plan-note">$59.99/yr billed annually · 2-year $109.99 · 3-year $149.99</p>
+      </div>
+      <div class="plan-card feat">
+        <div class="eyebrow">Circle Plus</div>
+        <div class="plan-price">$7.50 <span class="plan-sub">/mo</span></div>
+        <span class="plan-tag">★ Full protection</span>
+        <ul class="plan-features">
+          <li>1 Member</li>
+          <li>Up to 5 Defenders</li>
+          <li>Full awareness engine</li>
+          <li>Vulnerable Windows</li>
+          <li>Push + SMS + Call escalation</li>
+          <li>Gift a Circle™ — give or receive</li>
+        </ul>
+        <p class="plan-note">$89.99/yr billed annually · 2-year $164.99 · 3-year $224.99</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;background:var(--bg-raised)">
+      <p style="font-size:0.83rem;color:var(--fg-muted)"><strong style="color:var(--fg)">Distribution strategy:</strong> 30% sold through App Store / Google Play (15% store fee under $1M/yr); 70% direct through <strong>edac.app</strong> — app prompts web checkout, keeping full margin. This split is a key driver of the 60–84% net margin projections.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REVENUE -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Business Model</div>
+    <div class="divider"></div>
+    <h2>Strong net margin<br>at scale.</h2>
+    <p class="lead" style="margin-block:18px 28px">Annual subscriptions, direct-first distribution. 70% of subscribers acquired via edac.app (full margin); 30% via app stores (15% fee under $1M ARR). Infrastructure costs scale slowly against a growing subscriber base.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Scenario</th><th>Members</th><th>ARR</th><th>Blended store fee</th><th>Net Margin</th></tr></thead>
+        <tbody>
+          <tr><td>MVP Launch</td><td>100</td><td class="num">~TBD</td><td class="num">~TBD</td><td class="hi">TBD</td></tr>
+          <tr><td>F&amp;F Milestone</td><td>1,000</td><td class="num">~TBD</td><td class="num">~TBD</td><td class="hi">TBD</td></tr>
+          <tr><td>Pre-Seed Target</td><td>10,000</td><td class="num">~TBD</td><td class="num">~TBD</td><td class="hi">TBD</td></tr>
+          <tr><td>Seed Stage</td><td>50,000</td><td class="num">~TBD</td><td class="num">~TBD</td><td class="hi">TBD</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.72rem;color:var(--fg-dim);margin-top:10px">Revenue projections are being updated to reflect annual pricing ($59.99/yr Basic · $89.99/yr Plus) and multi-year plan options. Blended store fee = 15% on 30% of revenue (app store subscribers). Infrastructure modeled on Supabase + Twilio.</p>
+  </div>
+</section>
+
+<!-- GTM -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Go-to-Market</div>
+    <div class="divider"></div>
+    <h2>18 weeks.<br>0 to 1,000 Members.</h2>
+    <p class="lead" style="margin-block:18px 36px">Circle does not need performance marketing to reach its first 1,000 members. It needs emotional resonance in the right rooms — and a gifting mechanic that turns every Member into a distribution channel.</p>
+    <div class="phase-list">
+      <div class="phase">
+        <div class="phase-hdr">
+          <div class="phase-num">1</div>
+          <div class="phase-meta"><div class="phase-mt">Weeks 1–6 · 0 → 250 Members</div><div class="phase-title">Direct Network &amp; Personal Outreach</div></div>
+        </div>
+        <div class="phase-body">The first 250 members come from the founders' direct network. Personal outreach only — no ads, no posts. Target: adult children with aging parents who live alone. The referral prompt: "Who do you know who worries about someone they love?" Each new Member immediately seeds 2–3 Defenders, beginning the conversion clock.</div>
+      </div>
+      <div class="phase">
+        <div class="phase-hdr">
+          <div class="phase-num">2</div>
+          <div class="phase-meta"><div class="phase-mt">Weeks 7–12 · 250 → 600 Members</div><div class="phase-title">Community Channels &amp; Organic Seeding</div></div>
+        </div>
+        <div class="phase-body">Three communities where emotional resonance is naturally high: (1) Facebook groups for adult children of aging parents — hundreds of thousands experiencing exactly the anxiety Circle solves. (2) Faith networks where care for vulnerable members is a stated value. (3) Workplace wellness — offer Circle Free as a pilot benefit at no cost to employers. Track Defender→Member conversion from the Phase 1 cohort.</div>
+      </div>
+      <div class="phase">
+        <div class="phase-hdr">
+          <div class="phase-num">3</div>
+          <div class="phase-meta"><div class="phase-mt">Weeks 13–18 · 600 → 1,000 Members</div><div class="phase-title">Gift a Circle™ Campaign &amp; Social Activation</div></div>
+        </div>
+        <div class="phase-body">Activate Gift a Circle™ as the public launch moment. Targeted social content built around one emotional scenario: "I gave my dad a Circle for Father's Day." Father's Day / Mother's Day tie-in. Each gift creates two new network nodes. Track Defender-to-Member conversion from Week 12 forward — this is the primary data story for the Pre-Seed raise.</div>
+      </div>
+    </div>
+    <div style="margin-top:28px">
+      <div style="font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--fg-dim);margin-bottom:14px">Launch Metrics That Matter</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Metric</th><th>MVP Target</th><th>Pre-Seed Trigger</th></tr></thead>
+          <tbody>
+            <tr><td>Total Members</td><td>100</td><td class="hi">1,000+</td></tr>
+            <tr><td>Total Defenders</td><td>300+</td><td class="hi">3,000+</td></tr>
+            <tr><td>Defender → Member conversion</td><td>Track only</td><td class="hi">15%+ validated</td></tr>
+            <tr><td>Paid acquisition cost</td><td>$0</td><td>$0</td></tr>
+            <tr><td>Gift a Circle™ activations</td><td>Track every one</td><td>Key cohort signal</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEFENSIBILITY -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Defensibility</div>
+    <div class="divider"></div>
+    <h2>The moat is relational,<br>not technical.</h2>
+    <p class="lead" style="margin-block:18px 28px">Circle's competitive advantage compounds with scale — the more Defenders a Member has invited, the more embedded Circle becomes in trusted relationships.</p>
+    <div class="moat-grid">
+      <div class="moat-card">
+        <div class="moat-icon">⚖️</div>
+        <div class="moat-title">Provisional Patent Filed</div>
+        <div class="moat-body">Core awareness engine and Defender–Member notification architecture are patent-pending. A CIP strategy is in place to capture new inventive concepts as the platform matures.</div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-icon">🔗</div>
+        <div class="moat-title">Relational Switching Costs</div>
+        <div class="moat-body">A Defender who converts to a Member builds their own Circle. This second layer of network depth requires trust, not technology. The cost to leave compounds with every relationship added.</div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-icon">📊</div>
+        <div class="moat-title">Network-Effect Data Moat</div>
+        <div class="moat-body">Every Defender→Member conversion produces proprietary behavioral data on how trusted human safety networks form and expand. This dataset becomes more valuable and harder to replicate as the network grows.</div>
+      </div>
+      <div class="moat-card">
+        <div class="moat-icon">🏷️</div>
+        <div class="moat-title">Category-Defining Position</div>
+        <div class="moat-body">"Trusted Human Safety Net" is a category Circle is creating, not entering. First-mover positioning in white space no existing product occupies — passive awareness × human-centered care.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE ASK -->
+<section class="section" style="background:linear-gradient(135deg,var(--bg-raised),rgba(212,160,23,0.03));border-top:1px solid var(--border)">
+  <div class="inner">
+    <div class="eyebrow">The Ask</div>
+    <div class="divider"></div>
+    <h2>Raising now to validate<br>the network thesis.</h2>
+    <div class="ask-big" style="margin-block:22px 8px">$250,000</div>
+    <p style="font-size:0.875rem;color:var(--fg-muted);margin-bottom:28px">SAFE · $7.5M valuation cap · YC standard</p>
+    <div class="safe-tags">
+      <div class="safe-tag"><strong>Structure:</strong> SAFE (Y Combinator standard)</div>
+      <div class="safe-tag"><strong>Cap:</strong> $7.5M post-money</div>
+      <div class="safe-tag"><strong>Min check:</strong> $5,000</div>
+      <div class="safe-tag"><strong>Pro-rata rights</strong> included</div>
+      <div class="safe-tag"><strong>Board seat:</strong> None at this stage</div>
+      <div class="safe-tag"><strong>Range:</strong> $150K min · $300K max</div>
+    </div>
+  </div>
+</section>
+
+<!-- USE OF FUNDS -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Use of Funds</div>
+    <div class="divider"></div>
+    <h2>Every dollar has a job.</h2>
+    <div class="funds-list" style="margin-top:28px;max-width:580px">
+      <div><div class="fund-row"><div><div class="fund-n">Product Development <span style="font-size:0.72rem;color:var(--fg-dim)">— MVP build, React Native/Supabase, developer retainer</span></div><div class="fund-bw"><div class="fund-b" style="width:50%"></div></div></div><div class="fund-a">$125,000</div><div class="fund-p">50%</div></div></div>
+      <div><div class="fund-row"><div><div class="fund-n">Contingency <span style="font-size:0.72rem;color:var(--fg-dim)">— Operational reserve</span></div><div class="fund-bw"><div class="fund-b" style="width:16%"></div></div></div><div class="fund-a">$40,000</div><div class="fund-p">16%</div></div></div>
+      <div><div class="fund-row"><div><div class="fund-n">Community &amp; GTM Launch <span style="font-size:0.72rem;color:var(--fg-dim)">— 18-week plan, Gift a Circle™ campaign</span></div><div class="fund-bw"><div class="fund-b" style="width:12%"></div></div></div><div class="fund-a">$30,000</div><div class="fund-p">12%</div></div></div>
+      <div><div class="fund-row"><div><div class="fund-n">Patent &amp; Legal <span style="font-size:0.72rem;color:var(--fg-dim)">— Provisional CIP, SAFE docs, attorney fees</span></div><div class="fund-bw"><div class="fund-b" style="width:10%"></div></div></div><div class="fund-a">$25,000</div><div class="fund-p">10%</div></div></div>
+      <div><div class="fund-row"><div><div class="fund-n">UX / Design <span style="font-size:0.72rem;color:var(--fg-dim)">— UI polish, brand execution, user testing</span></div><div class="fund-bw"><div class="fund-b" style="width:8%"></div></div></div><div class="fund-a">$20,000</div><div class="fund-p">8%</div></div></div>
+      <div><div class="fund-row"><div><div class="fund-n">Infrastructure <span style="font-size:0.72rem;color:var(--fg-dim)">— Twilio SMS, cloud hosting, Supabase</span></div><div class="fund-bw"><div class="fund-b" style="width:4%"></div></div></div><div class="fund-a">$10,000</div><div class="fund-p">4%</div></div></div>
+      <div style="border-top:1px solid var(--border);padding-top:10px"><div class="fund-row"><div class="fund-n" style="font-weight:600;color:var(--fg)">Total</div><div class="fund-a" style="color:var(--accent)">$250,000</div><div class="fund-p" style="color:var(--fg-muted)">100%</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- RETURN SCENARIOS -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Return Scenarios</div>
+    <div class="divider"></div>
+    <h2>$25K check —<br>three exit scenarios.</h2>
+    <p class="lead" style="margin-block:18px 28px">Base case: a $50M exit requires ~200K paying members — less than 0.6% of the US serviceable market.</p>
+    <div class="ret-grid">
+      <div class="ret-cell hdr">Exit Value</div>
+      <div class="ret-cell hdr">Returns on $25K</div>
+      <div class="ret-cell hdr">Multiple</div>
+      <div class="ret-cell"><div class="ret-exit">$15M</div></div>
+      <div class="ret-cell"><div class="ret-amt">$50,000</div></div>
+      <div class="ret-cell"><div class="ret-mult">2.0×</div></div>
+      <div class="ret-cell hl"><div class="ret-exit" style="color:var(--accent)">$50M</div></div>
+      <div class="ret-cell hl"><div class="ret-amt">$166,500</div></div>
+      <div class="ret-cell hl"><div class="ret-mult" style="font-size:0.9rem">6.7×</div></div>
+      <div class="ret-cell"><div class="ret-exit">$150M</div></div>
+      <div class="ret-cell"><div class="ret-amt">$499,500</div></div>
+      <div class="ret-cell"><div class="ret-mult">20×</div></div>
+    </div>
+    <p style="font-size:0.72rem;color:var(--fg-dim);margin-top:14px">Based on $7.5M cap, $250K raise. Assumes SAFE converts at cap. Not a guarantee of returns.</p>
+    <div style="margin-top:40px">
+      <h3 style="margin-bottom:12px">Pre-Seed Raise Triggers</h3>
+      <p style="font-size:0.875rem;color:var(--fg-muted);margin-bottom:16px">This raise funds the data needed to raise the next round at $8M–$15M valuation.</p>
+      <div class="trigger-list">
+        <div class="trigger-item"><div class="trigger-dot"></div> 1,000+ paying Members</div>
+        <div class="trigger-item"><div class="trigger-dot"></div> 3,000+ Defenders in the network</div>
+        <div class="trigger-item"><div class="trigger-dot"></div> Validated Defender→Member conversion rate (15%+ target)</div>
+        <div class="trigger-item"><div class="trigger-dot"></div> Target Pre-Seed raise: $1M–$2M at $8M–$15M valuation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDER -->
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">The Founder</div>
+    <div class="divider"></div>
+    <h2>Built from personal<br>experience. Driven by mission.</h2>
+    <div class="grid-2" style="margin-top:28px;align-items:start">
+      <div class="card card-teal">
+        <h3 style="margin-bottom:10px;font-size:1.2rem">Bennie Parrott</h3>
+        <p style="font-size:0.875rem;color:var(--fg-muted);line-height:1.7">Founder &amp; CEO of Circle (EDAC Inc.). Building the infrastructure for human awareness after experiencing firsthand the gap in how we care for people we love who live alone.<br><br>Circle is not a pivot or a market opportunity — it is a mission that happens to have a business model.</p>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+          <div class="eyebrow" style="margin-bottom:6px">Company</div>
+          <p style="font-size:0.78rem;color:var(--fg-muted)">EDAC, Inc. · Delaware C-Corp · Incorporated October 2026 · File No. 10794019<br>everyonedeservesacircle.com</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="card"><strong>Discipline as a signal</strong><br><span style="font-size:0.81rem;color:var(--fg-muted)">The versioning of this package — v1.0 locked as the F&amp;F baseline, v1.1 adding competitive/pricing/GTM, v1.2 adding valuation narrative — reflects the same discipline applied to product and ownership decisions.</span></div>
+        <div class="card"><strong>Patent pending · #63/944,474</strong><br><span style="font-size:0.81rem;color:var(--fg-muted)">Core awareness engine and Defender–Member notification architecture. CIP strategy in place for ongoing IP protection as the platform matures.</span></div>
+        <div class="card"><strong>Pre-Seed triggers defined</strong><br><span style="font-size:0.81rem;color:var(--fg-muted)">Milestones are data-driven and specific. The business does not raise again until those milestones are provably cleared.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo"><em>Circle</em></div>
+      <p style="font-size:0.78rem;color:var(--fg-dim);margin-top:5px;font-style:italic">Everyone deserves a Circle.</p>
+    </div>
+    <div class="footer-meta">
+      <div>Patent pending · Application #63/944,474 · CIP strategy in place</div>
+      <div style="color:var(--accent)">everyonedeservesacircle.com</div>
+      <div style="margin-top:3px">Confidential · Friends &amp; Family Raise · v1.2</div>
+      <div style="margin-top:3px">EDAC, Inc. · Delaware C-Corp · © 2026</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

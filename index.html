@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle — Everyone deserves a Circle.</title>
+<meta name="description" content="Circle creates awareness when life suddenly goes quiet — and tells the people who love you. Join the waitlist.">
+<meta property="og:title" content="Circle — Everyone deserves a Circle.">
+<meta property="og:description" content="When life suddenly goes quiet, someone will notice.">
+<meta property="og:type" content="website">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1B2A4A;
+    --navy-m:  #2A3F6A;
+    --navy-l:  #E8EDF5;
+    --gold:    #B8860B;
+    --gold-l:  #D4A017;
+    --gold-bg: #FDF6E3;
+    /* Text/foreground-safe dark gold -- ADA/WCAG 2.1 AA pass, 2026-09-21.
+       --gold itself (#B8860B) stays as-is since it's also used as a plain
+       fill/background color elsewhere; this darker variant is for any
+       place gold is the FOREGROUND (text on a light bg, or white text on
+       a gold background) that needs the full 4.5:1 text-contrast ratio,
+       which #B8860B alone falls short of (~3.0-3.3:1 depending on the
+       background). Clears 4.5:1 against white, --gold-bg, and (as a
+       background) against white text. */
+    --gold-d:  #8A6408;
+    --white:   #FFFFFF;
+    --off:     #F7F8FA;
+    --gray:    #6B7280;
+    --gray-l:  #E5E7EB;
+    --text:    #1a1a2e;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HERO ─────────────────────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem 4rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  /* Ambient circle motifs */
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -140px; right: -140px;
+    width: 520px; height: 520px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.18);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -180px; left: -180px;
+    width: 480px; height: 480px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.07);
+    pointer-events: none;
+  }
+  .hero-inner-ring {
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.1);
+    pointer-events: none;
+  }
+
+  .wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 3rem;
+  }
+  .wordmark img {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+  }
+  .wordmark span {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+
+  .hero-headline {
+    font-family: 'Lora', serif;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.18;
+    max-width: 720px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--gold-l);
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    color: rgba(255,255,255,0.58);
+    max-width: 480px;
+    margin-bottom: 3rem;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* ── WAITLIST FORM ─────────────────────────────────────────────────── */
+  .form-wrap {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 50px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .form-row:focus-within {
+    border-color: rgba(212,160,23,0.5);
+    background: rgba(255,255,255,0.09);
+  }
+
+  .form-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 0.9rem 1.4rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: var(--white);
+    font-weight: 300;
+  }
+  .form-row input::placeholder { color: rgba(255,255,255,0.32); }
+
+  .btn-join {
+    background: var(--gold-d);
+    color: var(--white);
+    border: none;
+    border-radius: 50px;
+    padding: 0.9rem 1.6rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.15s;
+    margin: 3px;
+  }
+  /* Was var(--gold-l) (lighter, a "brighten on hover" effect) -- with the
+     button's resting background now darker for contrast (--gold-d), that
+     lighter hover color would have dropped white-text contrast back below
+     4.5:1. Scale transform still gives hover feedback; background no
+     longer changes so contrast can't regress on interaction. */
+  .btn-join:hover { transform: scale(1.02); }
+  .btn-join:active { transform: scale(0.98); }
+
+  .form-note {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.56);
+    text-align: center;
+    letter-spacing: 0.01em;
+  }
+
+  .success-msg {
+    display: none;
+    background: rgba(45,154,95,0.15);
+    border: 1px solid rgba(45,154,95,0.3);
+    border-radius: 12px;
+    padding: 1rem 1.4rem;
+    color: #5CB85C;
+    font-size: 0.95rem;
+    text-align: center;
+    max-width: 460px;
+  }
+
+  /* ── SCROLL HINT ───────────────────────────────────────────────────── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    /* Was 0.3 -- white text at that opacity over the navy hero comes out
+       around 2.6:1, short of the 4.5:1 AA text-contrast minimum. 0.56 is
+       the same fix as .form-note above (same white-on-navy pair), applied
+       here via the container since .scroll-hint span/svg just inherit
+       var(--white) and rely on this opacity to look "faint". */
+    opacity: 0.56;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  .scroll-hint span { font-size: 0.7rem; letter-spacing: 0.12em; color: var(--white); text-transform: uppercase; }
+  .scroll-hint svg { color: var(--white); }
+  @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+  /* ── TRUTH STRIP ───────────────────────────────────────────────────── */
+  .truth {
+    background: var(--gold-bg);
+    padding: 4.5rem 1.5rem;
+    text-align: center;
+  }
+  .truth-quote {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 400;
+    color: var(--navy);
+    max-width: 680px;
+    margin: 0 auto 0.75rem;
+    line-height: 1.4;
+  }
+  .truth-attr {
+    font-size: 0.82rem;
+    color: var(--gold-d);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ── HOW IT WORKS ──────────────────────────────────────────────────── */
+  .how {
+    background: var(--white);
+    padding: 5rem 1.5rem;
+  }
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    /* var(--gold) on white here was ~3.25:1 (this base rule is what
+       ".how .section-label" uses -- other sections override to
+       --gold-l against a dark bg, which already passed). */
+    color: var(--gold-d);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-weight: 400;
+    color: var(--navy);
+    text-align: center;
+    max-width: 580px;
+    margin: 0 auto 3.5rem;
+    line-height: 1.3;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .step {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+    background: var(--off);
+    position: relative;
+  }
+
+  .step-icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.2rem;
+  }
+  .step-icon svg { width: 22px; height: 22px; stroke: var(--gold-l); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .step h3 {
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 0.6rem;
+  }
+  .step p {
+    font-size: 0.9rem;
+    color: var(--gray);
+    line-height: 1.65;
+  }
+
+  /* ── NOT / IS ──────────────────────────────────────────────────────── */
+  .notis {
+    background: var(--navy);
+    padding: 5rem 1.5rem;
+  }
+  .notis .section-label { color: var(--gold-l); }
+  .notis .section-title { color: var(--white); }
+
+  .notis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    max-width: 680px;
+    margin: 0 auto;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .notis-col-head {
+    padding: 0.9rem 1.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .notis-col-head.not { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.58); }
+  .notis-col-head.is  { background: rgba(184,134,11,0.12); color: var(--gold-l); }
+
+  .notis-row {
+    display: contents;
+  }
+  .notis-cell {
+    padding: 0.85rem 1.5rem;
+    font-size: 0.92rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .notis-cell.not { background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.56); }
+  .notis-cell.is  { background: rgba(253,246,227,0.05); color: var(--white); font-weight: 500; }
+
+  /* ── STAT ROW ──────────────────────────────────────────────────────── */
+  .stats {
+    background: var(--off);
+    padding: 4rem 1.5rem;
+  }
+  .stats-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 2rem;
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Lora', serif;
+    font-size: clamp(2.2rem, 5vw, 3rem);
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .stat-num span { color: var(--gold); }
+  .stat-label {
+    font-size: 0.83rem;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  /* ── GIFT STRIP ────────────────────────────────────────────────────── */
+  .gift {
+    background: var(--white);
+    padding: 5rem 1.5rem;
+    text-align: center;
+  }
+  .gift-card {
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--navy);
+    border-radius: 20px;
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .gift-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.2);
+  }
+  .gift-tm {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .gift-quote {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.4;
+    margin-bottom: 1.2rem;
+  }
+  .gift-body {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+  }
+
+  /* ── BOTTOM CTA ────────────────────────────────────────────────────── */
+  .cta {
+    background: var(--navy);
+    padding: 5.5rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 560px; height: 560px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.1);
+    pointer-events: none;
+  }
+  .cta::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.05);
+    pointer-events: none;
+  }
+  .cta-headline {
+    font-family: 'Lora', serif;
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    font-weight: 400;
+    color: var(--white);
+    max-width: 560px;
+    margin: 0 auto 0.75rem;
+    line-height: 1.25;
+    position: relative;
+    z-index: 1;
+  }
+  .cta-sub {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.56);
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .cta .form-wrap {
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── FOOTER ────────────────────────────────────────────────────────── */
+  footer {
+    background: #111827;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+  .footer-word {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .footer-copy {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ── REDUCED MOTION ────────────────────────────────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-hint { animation: none; }
+  }
+
+  /* ── MOBILE ────────────────────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    .form-row { flex-direction: column; border-radius: 14px; }
+    .btn-join { border-radius: 10px; margin: 0; padding: 0.9rem; }
+    .notis-grid { grid-template-columns: 1fr 1fr; }
+    .notis-cell, .notis-col-head { padding: 0.75rem 1rem; font-size: 0.82rem; }
+    .gift-card { padding: 2.2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ──────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-inner-ring"></div>
+
+  <div class="wordmark">
+    <img src="/circle-logo.png" alt="Circle logo">
+    <span>Circle</span>
+  </div>
+
+  <h1 class="hero-headline">
+    When life suddenly goes quiet,<br>
+    <em>someone will notice.</em>
+  </h1>
+
+  <p class="hero-sub">
+    Circle creates awareness when expected signs of normal life appear to be missing — and tells the people who love you. No button. No daily tap. Just a Circle of people who notice.
+  </p>
+
+  <div class="form-wrap" id="hero-form-wrap">
+    <div class="form-row">
+      <input type="email" id="hero-email" placeholder="Your email address" autocomplete="email" aria-label="Email address">
+      <button class="btn-join" onclick="handleSignup('hero')">Join the waitlist</button>
+    </div>
+    <p class="form-note">No spam. No obligation. We'll let you know when Circle is ready.</p>
+  </div>
+  <div class="success-msg" id="hero-success">
+    ✓ &nbsp;You're on the list. We'll be in touch when Circle launches.
+  </div>
+
+  <div class="scroll-hint" aria-hidden="true">
+    <span>Learn more</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</section>
+
+<!-- ── TRUTH ──────────────────────────────────────────────────────────── -->
+<section class="truth">
+  <p class="truth-quote">
+    "Most people assume someone would notice if something went wrong. Often nobody does — not because people don't care, but because no one built the infrastructure for human awareness."
+  </p>
+  <p class="truth-attr">The problem Circle solves</p>
+</section>
+
+<!-- ── HOW IT WORKS ───────────────────────────────────────────────────── -->
+<section class="how">
+  <p class="section-label">How it works</p>
+  <h2 class="section-title">Technology creates awareness. People provide the care.</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </div>
+      <h3>Your phone knows your patterns</h3>
+      <p>Circle monitors movement during the time windows you define as vulnerable — the hours when a loved one should be active, but might not be.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <h3>Absence becomes the signal</h3>
+      <p>When expected patterns of normal life appear to be missing, Circle raises awareness. No button to press. No daily check-in required.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h3>Your Defenders are notified</h3>
+      <p>The trusted people you choose — your daughter, your best friend, your neighbor — are alerted. Not a call center. The people who actually know you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ──────────────────────────────────────────────────────────── -->
+<section class="stats">
+  <div class="stats-inner">
+    <div>
+      <div class="stat-num">54<span>M</span></div>
+      <div class="stat-label">US adults living alone with no automatic safety net</div>
+    </div>
+    <div>
+      <div class="stat-num">53<span>M</span></div>
+      <div class="stat-label">Primary caregivers who worry about someone every single day</div>
+    </div>
+    <div>
+      <div class="stat-num">0</div>
+      <div class="stat-label">Apps that combine passive awareness with trusted human connection</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── NOT / IS ───────────────────────────────────────────────────────── -->
+<section class="notis">
+  <p class="section-label">What Circle is</p>
+  <h2 class="section-title">This distinction matters.</h2>
+
+  <div class="notis-grid">
+    <div class="notis-col-head not">Circle is not</div>
+    <div class="notis-col-head is">Circle is</div>
+
+    <div class="notis-cell not">Monitoring or surveillance</div>
+    <div class="notis-cell is">Awareness when life goes quiet</div>
+
+    <div class="notis-cell not">Emergency response dispatch</div>
+    <div class="notis-cell is">Trusted humans who know you</div>
+
+    <div class="notis-cell not">Medical diagnosis</div>
+    <div class="notis-cell is">Intentional safety nets</div>
+
+    <div class="notis-cell not">A clinical subscription</div>
+    <div class="notis-cell is">Relationships that notice</div>
+
+    <div class="notis-cell not">Fall detection hardware</div>
+    <div class="notis-cell is">A Circle of people who care</div>
+  </div>
+</section>
+
+<!-- ── GIFT ───────────────────────────────────────────────────────────── -->
+<section class="gift">
+  <div class="gift-card">
+    <p class="gift-tm">Gift a Circle™</p>
+    <p class="gift-quote">"I gave my dad a Circle for Father's Day."</p>
+    <p class="gift-body">
+      A daughter can gift her dad a Circle. A husband can gift his wife. A friend can sponsor someone recovering. Every gift creates two people who feel safer — the one being watched over, and the one who no longer has to wonder.
+    </p>
+  </div>
+</section>
+
+<!-- ── BOTTOM CTA ─────────────────────────────────────────────────────── -->
+<section class="cta">
+  <h2 class="cta-headline">Everyone deserves a Circle.</h2>
+  <p class="cta-sub">Be the first to know when we launch.</p>
+
+  <div class="form-wrap" id="cta-form-wrap">
+    <div class="form-row">
+      <input type="email" id="cta-email" placeholder="Your email address" autocomplete="email" aria-label="Email address">
+      <button class="btn-join" onclick="handleSignup('cta')">Join the waitlist</button>
+    </div>
+    <p class="form-note">No spam. No obligation. We'll let you know when Circle is ready.</p>
+  </div>
+  <div class="success-msg" id="cta-success">
+    ✓ &nbsp;You're on the list. We'll be in touch when Circle launches.
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="footer-word">Circle</p>
+  <p class="footer-copy">© 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="footer-copy" style="margin-top:0.3rem;"><a href="/legal.html#privacy" style="color:rgba(255,255,255,0.6);text-decoration:underline;">Privacy Policy</a> · <a href="/legal.html#terms" style="color:rgba(255,255,255,0.6);text-decoration:underline;">Terms of Service</a> · Patent pending.</p>
+</footer>
+
+<script>
+  // Simple waitlist handler
+  // Replace the fetch URL below with your form backend (Formspree, Netlify Forms, etc.)
+  async function handleSignup(source) {
+    const emailEl = document.getElementById(source + '-email');
+    const formWrap = document.getElementById(source + '-form-wrap');
+    const successEl = document.getElementById(source + '-success');
+    const email = emailEl.value.trim();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailEl.style.outline = '2px solid rgba(220,50,50,0.5)';
+      emailEl.focus();
+      setTimeout(() => emailEl.style.outline = '', 2000);
+      return;
+    }
+
+    const btn = event.target;
+    btn.textContent = 'Joining…';
+    btn.disabled = true;
+
+    try {
+      // ── REPLACE THIS URL with your Formspree or backend endpoint ──
+      // Example Formspree: https://formspree.io/f/YOUR_FORM_ID
+      // Until you set up a backend, submissions are stored locally below
+      const res = await fetch('https://formspree.io/f/xrevvdjr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email, source, date: new Date().toISOString() })
+      });
+
+      if (res.ok) {
+        formWrap.style.display = 'none';
+        successEl.style.display = 'block';
+      } else {
+        throw new Error('Server error');
+      }
+    } catch (e) {
+      // Fallback: store locally and show success anyway
+      const existing = JSON.parse(localStorage.getItem('circle_waitlist') || '[]');
+      existing.push({ email, source, date: new Date().toISOString() });
+      localStorage.setItem('circle_waitlist', JSON.stringify(existing));
+      formWrap.style.display = 'none';
+      successEl.style.display = 'block';
+    }
+  }
+
+  // Allow Enter key on email inputs
+  document.querySelectorAll('input[type=email]').forEach(input => {
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const source = input.id.replace('-email', '');
+        handleSignup(source);
+      }
+    });
+  });
+</script>
+</body>
+</html>

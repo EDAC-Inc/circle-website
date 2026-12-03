@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle — How Circle works</title>
+<meta name="description" content="How Circle works: your Daily Cycle, the five statuses, what happens when your phone goes quiet, and what Defenders do.">
+<meta property="og:title" content="Circle — How Circle works">
+<meta property="og:description" content="A plain-language guide for Circle members and Defenders.">
+<meta property="og:type" content="website">
+<!--
+  User guide (2026-10-02). Source text: circle-app/docs/USER_GUIDE.md.
+  KEEP IN SYNC: whenever Circle's behavior changes, update both, and the
+  "Last updated" date at the bottom. The app links to the section ids
+  below (#daily-cycle, #statuses, #what-happens, #left-behind, #call,
+  #iphone, #location, #phone-settings, #defenders, #defender-what-to-do, #defender-settings, #delete-account),
+  so don't rename them.
+-->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1B2A4A;
+    --navy-m:  #2A3F6A;
+    --navy-l:  #E8EDF5;
+    --gold:    #B8860B;
+    --gold-l:  #D4A017;
+    --gold-bg: #FDF6E3;
+    --gold-d:  #8A6408;
+    --white:   #FFFFFF;
+    --off:     #F7F8FA;
+    --gray:    #5F6673;
+    --gray-l:  #E5E7EB;
+    --text:    #1a1a2e;
+    /* Status colors (text-safe on white) */
+    --s-stable:   #1E7A4E;
+    --s-notice:   #1D6F80;
+    --s-concern:  #8A6408;
+    --s-urgent:   #A9530F;
+    --s-critical: #B42318;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold-d); }
+
+  /* ── HERO ─────────────────────────────────────────────────────────── */
+  .hero {
+    background: var(--navy);
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -160px; right: -160px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.18);
+    pointer-events: none;
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 6vw, 2.8rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold-l); }
+  .hero p {
+    color: rgba(255,255,255,0.72);
+    max-width: 480px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* ── CONTENTS ─────────────────────────────────────────────────────── */
+  .toc {
+    background: var(--off);
+    border-bottom: 1px solid var(--gray-l);
+    padding: 1.25rem;
+  }
+  .toc-inner { max-width: 720px; margin: 0 auto; }
+  .toc-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--gold-d); margin-bottom: 0.6rem;
+  }
+  .toc ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .toc a {
+    display: inline-block;
+    font-size: 0.88rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: var(--white);
+    border: 1px solid var(--gray-l);
+    color: var(--navy);
+    text-decoration: none;
+  }
+  .toc a:hover { border-color: var(--gold-l); }
+
+  /* ── CONTENT ──────────────────────────────────────────────────────── */
+  main { max-width: 720px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+  .part {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--gold-d);
+    margin: 3rem 0 0.25rem;
+  }
+  section { scroll-margin-top: 1rem; padding-top: 2rem; }
+  h2 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.45rem, 4vw, 1.8rem);
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+  }
+  h3 { font-size: 1rem; font-weight: 600; color: var(--navy); margin: 1.25rem 0 0.5rem; }
+  p { margin-bottom: 0.85rem; }
+  ul.list, ol.list { margin: 0 0 0.85rem 1.25rem; }
+  ul.list li, ol.list li { margin-bottom: 0.4rem; }
+  strong { font-weight: 600; }
+
+  .card {
+    background: var(--off);
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 0.75rem;
+  }
+  .card h3 { margin-top: 0; }
+
+  /* Status table */
+  .statuses { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.95rem; }
+  .statuses th, .statuses td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--gray-l); vertical-align: top; }
+  .statuses th { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); font-weight: 600; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.4rem; vertical-align: 1px; }
+  .st { font-weight: 600; white-space: nowrap; }
+
+  /* Timelines */
+  .timeline { list-style: none; margin: 0 0 1rem; padding: 0; }
+  .timeline li { display: flex; gap: 0.85rem; padding: 0.55rem 0; }
+  .timeline .when {
+    flex: 0 0 7.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .timeline .what { flex: 1; }
+  .private {
+    display: inline-block;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
+    padding: 0.1rem 0.55rem; border-radius: 999px;
+    background: var(--navy-l); color: var(--navy);
+    margin-left: 0.25rem;
+  }
+
+  /* Highlighted notice */
+  .notice {
+    background: var(--gold-bg);
+    border-left: 5px solid var(--gold-l);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin: 1.25rem 0;
+  }
+  .notice h2, .notice h3 { margin-top: 0; }
+  .notice .do {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    margin-top: 0.75rem;
+    font-weight: 500;
+    color: var(--navy);
+  }
+
+  /* Support level table */
+  .levels { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+  .level { display: flex; justify-content: space-between; gap: 1rem; background: var(--off); border-radius: 12px; padding: 0.75rem 1rem; }
+  .level b { color: var(--navy); }
+  .level span { color: var(--gray); text-align: right; }
+
+  .back { font-size: 0.85rem; margin-top: 0.5rem; display: inline-block; }
+
+  /* ── FOOTER ───────────────────────────────────────────────────────── */
+  footer { background: #111827; padding: 2rem 1.25rem; text-align: center; }
+  .footer-word { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0.25rem; }
+  .footer-copy a { color: rgba(255,255,255,0.8); }
+
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .timeline li { flex-direction: column; gap: 0.15rem; }
+    .timeline .when { flex: none; }
+    .level { flex-direction: column; gap: 0.15rem; }
+    .level span { text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <a href="/" class="wordmark">Circle</a>
+  <h1>How <em>Circle</em> works</h1>
+  <p>A plain-language guide for the people who use Circle and the Defenders who watch over them.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <div class="toc-inner">
+    <p class="toc-label">Jump to</p>
+    <ul>
+      <li><a href="#daily-cycle">Daily Cycle</a></li>
+      <li><a href="#statuses">The five statuses</a></li>
+      <li><a href="#what-happens">When your phone goes quiet</a></li>
+      <li><a href="#left-behind">Left your phone behind?</a></li>
+      <li><a href="#call">Circle's phone call</a></li>
+      <li><a href="#iphone">Locked iPhones</a></li>
+      <li><a href="#location">Location sharing</a></li>
+      <li><a href="#phone-settings">Phone settings</a></li>
+      <li><a href="#defenders">For Defenders</a></li>
+      <li><a href="#delete-account">Deleting your account</a></li>
+      <li><a href="#defender-settings">Change alerts or leave</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <p class="part">For members</p>
+
+  <section id="what-circle-does">
+    <h2>What Circle does</h2>
+    <p>Circle watches for signs of activity on your phone (movement, and you opening Circle) during the times you choose. If your phone goes quiet for too long, Circle checks on you first, and only then lets the people in your Circle know.</p>
+    <p>Circle does <strong>not</strong> read your messages, listen to calls, or track where you go. Your location is only shared if you turn that on, and only with the Defenders you choose, if your status reaches Critical.</p>
+  </section>
+
+  <section id="daily-cycle">
+    <h2>Your Daily Cycle</h2>
+    <div class="card">
+      <h3>Rest</h3>
+      <p>From bedtime to wake time. Circle doesn't check on you.</p>
+    </div>
+    <div class="card">
+      <h3>Wake Check</h3>
+      <p>After your wake time. If your phone hasn't shown any activity by the end of the Wake Check time you chose (30 minutes to 3 hours), Circle starts checking on you.</p>
+    </div>
+    <div class="card">
+      <h3>Activity Check <span class="private">Optional</span></h3>
+      <p>During the rest of your day. If your phone is still for the length of time you chose (1 to 8 hours), Circle starts checking on you.</p>
+    </div>
+  </section>
+
+  <section id="statuses">
+    <h2>The five statuses</h2>
+    <table class="statuses">
+      <thead><tr><th>Status</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td class="st" style="color:var(--s-stable)"><span class="dot" style="background:var(--s-stable)"></span>Stable</td><td>All good.</td></tr>
+        <tr><td class="st" style="color:var(--s-notice)"><span class="dot" style="background:var(--s-notice)"></span>Notice</td><td>Your phone has been quiet for a while. Nobody is told.</td></tr>
+        <tr><td class="st" style="color:var(--s-concern)"><span class="dot" style="background:var(--s-concern)"></span>Concern</td><td>Your phone has been quiet for your full limit.</td></tr>
+        <tr><td class="st" style="color:var(--s-urgent)"><span class="dot" style="background:var(--s-urgent)"></span>Urgent</td><td>Circle asked if you're OK and didn't hear back.</td></tr>
+        <tr><td class="st" style="color:var(--s-critical)"><span class="dot" style="background:var(--s-critical)"></span>Critical</td><td>Still no answer, and nobody has reached you.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="what-happens">
+    <h2>What happens when your phone goes quiet</h2>
+
+    <h3>During Wake Check</h3>
+    <ol class="timeline">
+      <li><span class="when">Concern</span><span class="what">Your Close Support Defenders get a gentle heads-up.</span></li>
+      <li><span class="when">30 minutes later</span><span class="what">"Are you OK?" appears on your phone.</span></li>
+      <li><span class="when">10 minutes later</span><span class="what">No answer: <strong>Urgent</strong>. Close and Active Support are alerted.</span></li>
+      <li><span class="when">30 minutes later</span><span class="what"><strong>Critical</strong>. Everyone in your Circle is alerted.</span></li>
+    </ol>
+
+    <h3>During Activity Check</h3>
+    <ol class="timeline">
+      <li><span class="when">Concern</span><span class="what">"Are you OK?" appears on your phone. <span class="private">Nobody else is told</span></span></li>
+      <li><span class="when">30 minutes later</span><span class="what">No answer: Circle <strong>calls your phone</strong>. Press <strong>1</strong> if you're OK.</span></li>
+      <li><span class="when">No 1 pressed</span><span class="what"><strong>Urgent</strong>. Close and Active Support are alerted.</span></li>
+      <li><span class="when">30 minutes later</span><span class="what"><strong>Critical</strong>. Everyone in your Circle is alerted.</span></li>
+    </ol>
+
+    <p>At any step, any of these stops it and lets anyone who was alerted know you're fine:</p>
+    <ul class="list">
+      <li>tapping <strong>I'm OK</strong></li>
+      <li>pressing <strong>1</strong> on Circle's call</li>
+      <li>a Defender tapping <strong>"I heard from them"</strong></li>
+    </ul>
+    <p>Before Circle asks "Are you OK?", simply moving your phone is enough. Once it has asked, it needs an answer: tap <strong>I'm OK</strong>, open Circle, or press <strong>1</strong> on the call. Picking up the phone and hanging up is not an answer.</p>
+  </section>
+
+  <section id="left-behind" class="notice" role="note">
+    <h2>⚠️ Left your phone behind?</h2>
+    <p>Activity Check only knows what your phone knows. If your phone is lost, left at home, or runs out of battery while Activity Check is on, Circle will think you've stopped moving. It will:</p>
+    <ol class="list">
+      <li>ask "Are you OK?" on your phone;</li>
+      <li>call your phone 30 minutes later;</li>
+      <li>if no one presses 1, alert your Circle as <strong>Urgent</strong>, then <strong>Critical</strong> 30 minutes after that. Critical tells everyone and, if you allowed it, shares your last known location.</li>
+    </ol>
+    <p class="do">If you realize you're without your phone, call or text one of your Defenders from another phone. They can tap "I heard from them" in Circle, which stops the alerts and lets everyone know you're OK.</p>
+  </section>
+
+  <section id="call">
+    <h2>Circle's phone call</h2>
+    <p>Circle may call you from the number shown in <strong>Settings → Circle's phone number</strong>. Save it in your contacts as "Circle", so your phone doesn't treat it as an unknown caller and send it to voicemail.</p>
+  </section>
+
+  <section id="iphone">
+    <h2>When your iPhone is locked</h2>
+    <p>iPhones put apps to sleep when locked. Circle still keeps watch: when it hasn't heard from your iPhone for a while, it quietly wakes it and checks your step count. Please allow <strong>Motion &amp; Fitness</strong> when Circle asks, or Circle will assume you haven't moved.</p>
+  </section>
+
+  <section id="location">
+    <h2>Location sharing <span class="private">Optional</span></h2>
+    <p>If you turn it on, the Defenders you choose can see your last known location, <strong>only if your status reaches Critical</strong>. It's taken:</p>
+    <ul class="list">
+      <li>at bedtime;</li>
+      <li>when Circle asks "Are you OK?";</li>
+      <li>every so often while you have Circle open.</li>
+    </ul>
+    <p>Defenders see how old it is.</p>
+  </section>
+
+  <section id="phone-settings">
+    <h2>Phone settings that matter</h2>
+    <ul class="list">
+      <li><strong>Notifications:</strong> allow them. "Are you OK?" and your Circle's alerts depend on it. Check <strong>Settings → Notifications on this phone</strong> in Circle.</li>
+      <li><strong>Motion &amp; Fitness (iPhone):</strong> allow it (see above).</li>
+      <li><strong>Android:</strong> keep Circle's "monitoring" notification. It's what lets Circle keep watch with the screen off. If your phone has a battery saver that puts apps to sleep, leave Circle out of it.</li>
+    </ul>
+    <a class="back" href="#top">Back to top</a>
+  </section>
+
+  <p class="part">For Defenders</p>
+
+  <section id="defenders">
+    <h2>What being a Defender means</h2>
+    <p>Someone trusts you to check on them if their phone suggests something might be wrong. You choose how involved you are:</p>
+    <div class="levels">
+      <div class="level"><b>Close Support</b><span>Concern (Wake Check), Urgent, Critical</span></div>
+      <div class="level"><b>Active Support</b><span>Urgent, Critical</span></div>
+      <div class="level"><b>Emergency Support</b><span>Critical only</span></div>
+    </div>
+
+    <h3>The alerts you'll get</h3>
+    <ul class="list">
+      <li><strong>Concern:</strong> a notification.</li>
+      <li><strong>Urgent:</strong> a notification and a text.</li>
+      <li><strong>Critical:</strong> a notification, a text and a phone call.</li>
+    </ul>
+    <p>You can turn texts or calls off when you accept, or later.</p>
+  </section>
+
+  <section id="defender-what-to-do">
+    <h2>What to do</h2>
+    <ol class="list">
+      <li><strong>Call or text them first.</strong> Status comes from phone activity and can be wrong if their phone was left behind or powered off.</li>
+      <li>When you've heard from them, open their page in Circle and tap <strong>"I heard from them — they're OK."</strong> This works at Concern, Urgent or Critical. Circle stops the alerts and tells the rest of their Circle.</li>
+      <li>At <strong>Critical</strong>, if you can't reach them, someone should check on them in person. If they allowed it, their page shows their <strong>last known location</strong> and how old it is, with <strong>Open in Maps</strong>.</li>
+    </ol>
+
+    <div class="notice" role="note">
+      <h3>Heard from them another way?</h3>
+      <p style="margin-bottom:0">If they tell you they left their phone behind or it was powered off, open their page in Circle and tap <strong>"I heard from them"</strong>. Circle stops the alerts and tells the rest of their Circle.</p>
+    </div>
+    <a class="back" href="#top">Back to top</a>
+  </section>
+
+  <section id="defender-settings">
+    <h2>Changing your alerts, or leaving</h2>
+    <p>On their page in Circle, tap <strong>Your support level</strong> or <strong>How we reach you</strong>:</p>
+    <ul class="list">
+      <li>change your support level;</li>
+      <li>turn texts or calls on or off.</li>
+    </ul>
+    <p>Circle notifications always stay on.</p>
+    <p>If you no longer want to be someone's Defender, tap <strong>Leave [name]'s Circle</strong> at the bottom of their page. Your alerts stop right away. Circle tells them you're no longer in their Circle, without giving a reason.</p>
+    <a class="back" href="#top">Back to top</a>
+  </section>
+
+  <p class="part">Your account</p>
+  <section id="delete-account">
+    <h2>Deleting your account</h2>
+    <p>In Circle, go to <strong>Settings → Delete my account</strong> and type <strong>DELETE</strong>. Your account, Daily Cycle, status history, location and problem reports are deleted right away.</p>
+    <p>Your Defenders are told your account is closed and stop getting alerts about you. Anyone you watch over is told you're no longer in their Circle.</p>
+    <p>Can't open the app? <a href="/delete-account.html">Ask us to delete it</a>.</p>
+    <a class="back" href="#top">Back to top</a>
+  </section>
+</main>
+
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="footer-word">Circle</p>
+  <p class="footer-copy">© 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="footer-copy"><a href="/defender.html">Being a Defender</a> · <a href="/legal.html#privacy">Privacy Policy</a> · <a href="/legal.html#terms">Terms of Service</a></p>
+  <p class="footer-copy">Last updated October 2, 2026.</p>
+</footer>
+
+</body>
+</html>

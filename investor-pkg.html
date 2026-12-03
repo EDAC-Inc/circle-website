@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Circle — Investor Package</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Figtree:wght@300;400;500;600&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1B2A4A;
+      --bg-raised: #16243F;
+      --bg-card: #1F3258;
+      --fg: #FFFFFF;
+      --fg-muted: rgba(255,255,255,0.58);
+      --fg-dim: rgba(255,255,255,0.32);
+      --accent: #D4A017;
+      --border: rgba(212,160,23,0.28);
+      --border-subtle: rgba(255,255,255,0.07);
+      --radius: 14px;
+      --font-d: 'Fraunces', Georgia, serif;
+      --font-b: 'Figtree', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-b);
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 max(20px, env(safe-area-inset-left, 0px));
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
+      background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212,160,23,0.08), transparent 70%);
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0 0;
+      margin-bottom: 36px;
+    }
+    .logo {
+      font-family: var(--font-d);
+      font-size: 1.4rem;
+      font-weight: 300;
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .logo em { color: var(--accent); font-style: italic; }
+    .badge {
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      margin-bottom: 48px;
+    }
+    @media(max-width:480px) { .card { padding: 28px 20px; } }
+
+    .eyebrow {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .card h1 {
+      font-family: var(--font-d);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      text-wrap: balance;
+    }
+    .card-intro {
+      font-size: 0.92rem;
+      color: var(--fg-muted);
+      line-height: 1.65;
+      margin-bottom: 28px;
+      max-width: 56ch;
+    }
+    .divider {
+      width: 36px;
+      height: 2px;
+      background: var(--accent);
+      margin: 0 0 24px;
+      border-radius: 1px;
+      opacity: 0.5;
+    }
+
+    /* ── NDA scroll box ── */
+    .nda-box {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) var(--bg-raised);
+    }
+    .nda-box h2 {
+      font-family: var(--font-d);
+      font-size: 0.95rem;
+      font-weight: 400;
+      margin-bottom: 14px;
+    }
+    .nda-box h3 {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 16px 0 6px;
+    }
+    .nda-box p {
+      font-size: 0.81rem;
+      color: var(--fg-muted);
+      line-height: 1.65;
+      margin-bottom: 8px;
+    }
+    .nda-box p:last-child { margin-bottom: 0; }
+
+    .scroll-hint {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--fg-dim);
+      margin-bottom: 22px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Form elements ── */
+    .name-row { margin-bottom: 20px; }
+    .name-row label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      margin-bottom: 8px;
+    }
+    .name-row input {
+      width: 100%;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--fg);
+      font-family: var(--font-b);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .name-row input:focus { border-color: var(--accent); }
+    .name-row input::placeholder { color: var(--fg-dim); }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-row label {
+      font-size: 0.875rem;
+      color: var(--fg-muted);
+      cursor: pointer;
+      line-height: 1.55;
+    }
+    .check-row label strong { color: var(--fg); }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 24px;
+      background: var(--accent);
+      color: #1B2A4A;
+      border: none;
+      border-radius: 10px;
+      font-family: var(--font-b);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.01em;
+      margin-top: 20px;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.32; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(27,42,74,0.3);
+      border-top-color: #1B2A4A;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Success state ── */
+    #success {
+      width: 100%;
+      max-width: 620px;
+      text-align: center;
+      padding: 56px 24px 48px;
+    }
+    .check-icon {
+      width: 68px;
+      height: 68px;
+      background: rgba(212,160,23,0.1);
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      margin: 0 auto 24px;
+    }
+    #success h2 {
+      font-family: var(--font-d);
+      font-size: 2rem;
+      font-weight: 300;
+      margin-bottom: 14px;
+    }
+    #success p {
+      color: var(--fg-muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-bottom: 32px;
+      max-width: 44ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .open-btn {
+      display: inline-block;
+      padding: 15px 40px;
+      background: var(--accent);
+      color: #1B2A4A;
+      border-radius: 10px;
+      font-family: var(--font-b);
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .open-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .notice {
+      margin-top: 20px;
+      font-size: 0.72rem;
+      color: var(--fg-dim);
+      font-style: italic;
+      max-width: 44ch;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    /* ── Footer ── */
+    .page-footer {
+      margin-top: auto;
+      padding: 24px 0 32px;
+      font-size: 0.65rem;
+      color: var(--fg-dim);
+      text-align: center;
+      letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="logo" href="https://everyonedeservesacircle.com"><em>Circle</em></a>
+    <span class="badge">Confidential · By Invitation Only</span>
+  </header>
+
+  <!-- NDA GATE -->
+  <div class="card" id="gate">
+    <div class="eyebrow">Investor Package</div>
+    <h1>Non-Disclosure Agreement</h1>
+    <p class="card-intro">The following information is confidential and intended solely for prospective investors in EDAC Inc.'s Friends &amp; Family SAFE raise. Please review and accept the NDA terms below to access the Circle Investor Package.</p>
+    <div class="divider"></div>
+
+    <div class="nda-box" id="ndaBox">
+      <h2>Non-Disclosure Agreement</h2>
+      <p>This Non-Disclosure Agreement ("Agreement") is entered into between <strong>EDAC Inc.</strong>, a Delaware corporation d/b/a Circle ("Company"), and the individual accessing this document ("Recipient"), effective as of the date of electronic acceptance.</p>
+
+      <h3>1. Confidential Information</h3>
+      <p>"Confidential Information" means any and all information disclosed by the Company to the Recipient, including but not limited to: financial projections, business plans, product roadmaps, investor materials, valuation information, capitalization details, technical specifications, marketing strategies, and any other information identified as confidential or that a reasonable person would understand to be confidential given the nature of the disclosure.</p>
+
+      <h3>2. Obligations of Recipient</h3>
+      <p>Recipient agrees to: (a) hold all Confidential Information in strict confidence; (b) not disclose any Confidential Information to third parties without prior written consent of the Company; (c) use Confidential Information solely to evaluate a potential investment in the Company; and (d) protect Confidential Information using at least the same degree of care used to protect its own confidential information, but no less than reasonable care.</p>
+
+      <h3>3. Exclusions</h3>
+      <p>These obligations do not apply to information that: (a) is or becomes publicly known through no breach of this Agreement; (b) was rightfully known to Recipient prior to disclosure; (c) is independently developed by Recipient without use of Confidential Information; or (d) is required to be disclosed by law or court order, provided Recipient gives Company prompt written notice.</p>
+
+      <h3>4. No License or Investment Obligation</h3>
+      <p>Nothing in this Agreement grants Recipient any license, rights, or interest in the Company's intellectual property. This Agreement does not obligate either party to proceed with any investment, transaction, or business relationship.</p>
+
+      <h3>5. Securities Law Notice</h3>
+      <p>This material does not constitute an offer to sell or a solicitation of an offer to buy any security. The securities described herein have not been registered under the Securities Act of 1933 or any state securities laws. This offering is intended solely for individuals with a pre-existing relationship with EDAC Inc. and is made in reliance on exemptions from registration.</p>
+
+      <h3>6. Term</h3>
+      <p>This Agreement remains in effect for three (3) years from the date of acceptance, or until the information becomes publicly available, whichever occurs first.</p>
+
+      <h3>7. Governing Law</h3>
+      <p>This Agreement shall be governed by the laws of the State of Delaware, without regard to its conflict of law provisions.</p>
+
+      <h3>8. Entire Agreement</h3>
+      <p>This Agreement constitutes the entire agreement between the parties with respect to the subject matter hereof and supersedes all prior discussions, understandings, or agreements.</p>
+
+      <p style="margin-top:20px;font-style:italic;color:var(--fg-dim)">EDAC Inc. · Registered in Delaware · everyonedeservesacircle.com</p>
+    </div>
+
+    <p class="scroll-hint">↑ Scroll to read the full agreement before accepting</p>
+
+    <div class="name-row">
+      <label for="recipientName">Your Full Name</label>
+      <input type="text" id="recipientName" placeholder="Enter your full name" autocomplete="name">
+    </div>
+
+    <div class="check-row">
+      <input type="checkbox" id="ck1">
+      <label for="ck1">I have read and agree to the <strong>Non-Disclosure Agreement</strong> above in full.</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="ck2">
+      <label for="ck2">I understand this material is <strong>confidential</strong> and intended solely for my evaluation of a potential investment in EDAC Inc.</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="ck3">
+      <label for="ck3">I confirm I have a <strong>pre-existing relationship</strong> with the Company and am not accessing this as a result of a general solicitation or public advertisement.</label>
+    </div>
+
+    <button class="btn" id="agreeBtn" disabled>
+      <span id="btnText">I Agree — View the Investor Package</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+  </div>
+
+  <!-- SUCCESS STATE -->
+  <div id="success" hidden>
+    <div class="check-icon">✓</div>
+    <h2>Agreement accepted.</h2>
+    <p>Thank you. Your agreement has been recorded. You may now access the Circle Investor Package.</p>
+    <a class="open-btn" href="/investor-content.html" target="_blank" rel="noopener">Open the Investor Package →</a>
+    <div class="notice">This link will open in a new tab. Do not share this page or the package with others — share only with individuals you have individually vetted.</div>
+  </div>
+
+  <footer class="page-footer">
+    Circle · EDAC Inc. · Delaware C-Corp<br>
+    everyonedeservesacircle.com · Confidential · Friends &amp; Family SAFE Raise
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://bbaawkvpixfgyzlwdrpd.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJiYWF3a3ZwaXhmZ3l6bHdkcnBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzOTg5MjQsImV4cCI6MjEwMzk3NDkyNH0.mag2X-B7yKbGUtuwdIUAC16j6Ii-kiqn-uH7Ytl1swU';
+
+    const btn = document.getElementById('agreeBtn');
+    const btnText = document.getElementById('btnText');
+    const spinner = document.getElementById('spinner');
+    const cks = [document.getElementById('ck1'), document.getElementById('ck2'), document.getElementById('ck3')];
+    const nameInput = document.getElementById('recipientName');
+
+    function checkReady() {
+      const allChecked = cks.every(c => c.checked);
+      const hasName = nameInput.value.trim().length > 1;
+      btn.disabled = !(allChecked && hasName);
+    }
+
+    cks.forEach(c => c.addEventListener('change', checkReady));
+    nameInput.addEventListener('input', checkReady);
+
+    btn.addEventListener('click', async () => {
+      const name = nameInput.value.trim();
+      const acceptedAt = new Date().toISOString();
+
+      // Show spinner
+      btn.disabled = true;
+      btnText.style.display = 'none';
+      spinner.style.display = 'block';
+
+      // Save to localStorage
+      try {
+        localStorage.setItem('circle_nda', JSON.stringify({ name, accepted: acceptedAt }));
+      } catch(e) {}
+
+      // Log to Supabase
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/nda_acceptances`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({ name, accepted_at: acceptedAt })
+        });
+      } catch(e) {
+        // Silent fail — don't block user if Supabase is unreachable
+      }
+
+      // Show success
+      document.getElementById('gate').hidden = true;
+      document.getElementById('success').hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+
+</body>
+</html>

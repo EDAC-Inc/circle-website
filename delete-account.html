@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle — Delete your account</title>
+<meta name="description" content="How to delete your Circle account and what is deleted.">
+<meta name="robots" content="noindex">
+<!--
+  Account deletion page (2026-10-02). Google Play requires a web link where
+  people can ask for their account to be deleted; Apple requires in-app
+  deletion (Settings -> Delete my account). Give this URL in the Play
+  Console (Data safety -> Data deletion):
+    https://everyonedeservesacircle.com/delete-account.html
+  KEEP IN SYNC with what supabase/functions/delete-account and
+  supabase/migrations/delete_account.sql actually delete.
+-->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1B2A4A;
+    --navy-m:  #2A3F6A;
+    --navy-l:  #E8EDF5;
+    --gold:    #B8860B;
+    --gold-l:  #D4A017;
+    --gold-bg: #FDF6E3;
+    --gold-d:  #8A6408;
+    --white:   #FFFFFF;
+    --off:     #F7F8FA;
+    --gray:    #5F6673;
+    --gray-l:  #E5E7EB;
+    --text:    #1a1a2e;
+    /* Status colors (text-safe on white) */
+    --s-stable:   #1E7A4E;
+    --s-notice:   #1D6F80;
+    --s-concern:  #8A6408;
+    --s-urgent:   #A9530F;
+    --s-critical: #B42318;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold-d); }
+
+  /* ── HERO ─────────────────────────────────────────────────────────── */
+  .hero {
+    background: var(--navy);
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -160px; right: -160px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.18);
+    pointer-events: none;
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 6vw, 2.8rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold-l); }
+  .hero p {
+    color: rgba(255,255,255,0.72);
+    max-width: 480px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* ── CONTENTS ─────────────────────────────────────────────────────── */
+  .toc {
+    background: var(--off);
+    border-bottom: 1px solid var(--gray-l);
+    padding: 1.25rem;
+  }
+  .toc-inner { max-width: 720px; margin: 0 auto; }
+  .toc-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--gold-d); margin-bottom: 0.6rem;
+  }
+  .toc ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .toc a {
+    display: inline-block;
+    font-size: 0.88rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: var(--white);
+    border: 1px solid var(--gray-l);
+    color: var(--navy);
+    text-decoration: none;
+  }
+  .toc a:hover { border-color: var(--gold-l); }
+
+  /* ── CONTENT ──────────────────────────────────────────────────────── */
+  main { max-width: 720px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+  .part {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--gold-d);
+    margin: 3rem 0 0.25rem;
+  }
+  section { scroll-margin-top: 1rem; padding-top: 2rem; }
+  h2 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.45rem, 4vw, 1.8rem);
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+  }
+  h3 { font-size: 1rem; font-weight: 600; color: var(--navy); margin: 1.25rem 0 0.5rem; }
+  p { margin-bottom: 0.85rem; }
+  ul.list, ol.list { margin: 0 0 0.85rem 1.25rem; }
+  ul.list li, ol.list li { margin-bottom: 0.4rem; }
+  strong { font-weight: 600; }
+
+  .card {
+    background: var(--off);
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 0.75rem;
+  }
+  .card h3 { margin-top: 0; }
+
+  /* Status table */
+  .statuses { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.95rem; }
+  .statuses th, .statuses td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--gray-l); vertical-align: top; }
+  .statuses th { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); font-weight: 600; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.4rem; vertical-align: 1px; }
+  .st { font-weight: 600; white-space: nowrap; }
+
+  /* Timelines */
+  .timeline { list-style: none; margin: 0 0 1rem; padding: 0; }
+  .timeline li { display: flex; gap: 0.85rem; padding: 0.55rem 0; }
+  .timeline .when {
+    flex: 0 0 7.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .timeline .what { flex: 1; }
+  .private {
+    display: inline-block;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
+    padding: 0.1rem 0.55rem; border-radius: 999px;
+    background: var(--navy-l); color: var(--navy);
+    margin-left: 0.25rem;
+  }
+
+  /* Highlighted notice */
+  .notice {
+    background: var(--gold-bg);
+    border-left: 5px solid var(--gold-l);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin: 1.25rem 0;
+  }
+  .notice h2, .notice h3 { margin-top: 0; }
+  .notice .do {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    margin-top: 0.75rem;
+    font-weight: 500;
+    color: var(--navy);
+  }
+
+  /* Support level table */
+  .levels { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+  .level { display: flex; justify-content: space-between; gap: 1rem; background: var(--off); border-radius: 12px; padding: 0.75rem 1rem; }
+  .level b { color: var(--navy); }
+  .level span { color: var(--gray); text-align: right; }
+
+  .back { font-size: 0.85rem; margin-top: 0.5rem; display: inline-block; }
+
+  /* ── FOOTER ───────────────────────────────────────────────────────── */
+  footer { background: #111827; padding: 2rem 1.25rem; text-align: center; }
+  .footer-word { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0.25rem; }
+  .footer-copy a { color: rgba(255,255,255,0.8); }
+
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .timeline li { flex-direction: column; gap: 0.15rem; }
+    .timeline .when { flex: none; }
+    .level { flex-direction: column; gap: 0.15rem; }
+    .level span { text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <a href="/" class="wordmark">Circle</a>
+  <h1>Delete your <em>Circle</em> account</h1>
+  <p>You can delete your account at any time, from the app or by asking us.</p>
+</header>
+
+<main>
+  <section id="in-the-app">
+    <h2>In the app (fastest)</h2>
+    <ol class="list">
+      <li>Open <strong>Circle</strong> and go to <strong>Settings</strong>.</li>
+      <li>Under <strong>Account</strong>, tap <strong>Delete my account</strong>.</li>
+      <li>Type <strong>DELETE</strong> and tap <strong>Delete account</strong>.</li>
+    </ol>
+    <p>Your account is deleted right away and you're signed out.</p>
+  </section>
+
+  <section id="by-email">
+    <h2>Can't open the app?</h2>
+    <p>Email us from the email address on your Circle account, or tell us the phone number on it, and we'll delete it for you within 30 days.</p>
+    <div class="notice" role="note">
+      <p style="margin-bottom:0"><a href="mailto:bparrott@gabbymyles.com?subject=Delete%20my%20Circle%20account&amp;body=Please%20delete%20my%20Circle%20account.%0A%0AEmail%20or%20phone%20number%20on%20the%20account%3A%20"><strong>bparrott@gabbymyles.com</strong></a><br>Subject: Delete my Circle account</p>
+    </div>
+    <p>We may reply to confirm the account is yours before we delete it.</p>
+  </section>
+
+  <section id="what-is-deleted">
+    <h2>What is deleted</h2>
+    <ul class="list">
+      <li>your account and sign-in (name, email, phone number);</li>
+      <li>your Daily Cycle and status history;</li>
+      <li>your last known location;</li>
+      <li>your Circle: the Defenders you invited, and the record of alerts sent to them;</li>
+      <li>problem reports you sent, including any screenshots.</li>
+    </ul>
+    <h3>What other people see</h3>
+    <ul class="list">
+      <li>Your Defenders are told your account is closed and stop getting alerts about you.</li>
+      <li>If you're a Defender for someone, they're told you're no longer in their Circle. Their own list keeps the name and phone number <em>they</em> entered for you, marked as no longer in their Circle; it is no longer linked to any account.</li>
+    </ul>
+    <h3>What isn't kept</h3>
+    <p>Nothing about your account is kept after deletion, except where the law requires us to keep a record (for example, billing records if you ever pay for Circle). Text messages and calls already delivered stay on the phones that received them.</p>
+    <p>See our <a href="/legal.html#privacy">Privacy Policy</a> for more.</p>
+  </section>
+</main>
+
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="footer-word">Circle</p>
+  <p class="footer-copy">© 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="footer-copy"><a href="/guide.html">How Circle works</a> · <a href="/legal.html#privacy">Privacy Policy</a> · <a href="/legal.html#terms">Terms of Service</a></p>
+  <p class="footer-copy">Last updated October 2, 2026.</p>
+</footer>
+
+</body>
+</html>
