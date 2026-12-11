@@ -231,6 +231,8 @@
     opacity: 0.56;
     animation: bob 2.4s ease-in-out infinite;
   }
+  a.scroll-hint { text-decoration: none; cursor: pointer; }
+  a.scroll-hint:hover { opacity: 0.9; }
   .scroll-hint span { font-size: 0.7rem; letter-spacing: 0.12em; color: var(--white); text-transform: uppercase; }
   .scroll-hint svg { color: var(--white); }
   @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
@@ -556,14 +558,14 @@
     ✓ &nbsp;You're on the list. We'll be in touch when Circle launches.
   </div>
 
-  <div class="scroll-hint" aria-hidden="true">
+  <a class="scroll-hint" href="#truth">
     <span>Learn more</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
+  </a>
 </section>
 
 <!-- ── TRUTH ──────────────────────────────────────────────────────────── -->
-<section class="truth">
+<section class="truth" id="truth">
   <p class="truth-quote">
     "Most people assume someone would notice if something went wrong. Often nobody does — not because people don't care, but because no one built the infrastructure for human awareness."
   </p>
