@@ -548,7 +548,7 @@
   <div class="form-wrap" id="hero-form-wrap">
     <div class="form-row">
       <input type="email" id="hero-email" placeholder="Tu correo electrónico" autocomplete="email" aria-label="Correo electrónico">
-      <button class="btn-join" onclick="handleSignup('hero')">Únete a la lista anticipada</button>
+      <button class="btn-join" onclick="handleSignup('hero')">Unirme a la lista</button>
     </div>
     <p class="form-note">Sin spam. Sin compromiso. Te avisaremos cuando Circle esté listo.</p>
   </div>
@@ -663,7 +663,7 @@
   <div class="form-wrap" id="cta-form-wrap">
     <div class="form-row">
       <input type="email" id="cta-email" placeholder="Tu correo electrónico" autocomplete="email" aria-label="Correo electrónico">
-      <button class="btn-join" onclick="handleSignup('cta')">Únete a la lista anticipada</button>
+      <button class="btn-join" onclick="handleSignup('cta')">Unirme a la lista</button>
     </div>
     <p class="form-note">Sin spam. Sin compromiso. Te avisaremos cuando Circle esté listo.</p>
   </div>
@@ -721,7 +721,7 @@
       }
     } catch (e) {
       // Do not pretend it worked: a lost signup is a lost person. Show a retry message.
-      btn.textContent = 'Únete a la lista anticipada';
+      btn.textContent = 'Unirme a la lista';
       btn.disabled = false;
       let err = formWrap.querySelector('.form-error');
       if (!err) {
