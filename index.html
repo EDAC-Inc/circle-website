@@ -223,8 +223,6 @@
     flex-direction: column;
     align-items: center;
     gap: 0.4rem;
-    text-decoration: none;
-    cursor: pointer;
     /* Was 0.3 -- white text at that opacity over the navy hero comes out
        around 2.6:1, short of the 4.5:1 AA text-contrast minimum. 0.56 is
        the same fix as .form-note above (same white-on-navy pair), applied
@@ -527,6 +525,7 @@
 </style>
 </head>
 <body>
+<a href="/es.html" hreflang="es" style="position:fixed;top:12px;right:14px;z-index:50;color:rgba(255,255,255,0.8);font:600 0.85rem system-ui,sans-serif;text-decoration:none;background:rgba(0,0,0,0.25);padding:0.35rem 0.7rem;border-radius:999px;">Español</a>
 
 <!-- ── HERO ──────────────────────────────────────────────────────────── -->
 <section class="hero">
@@ -557,10 +556,10 @@
     ✓ &nbsp;You're on the list. We'll be in touch when Circle launches.
   </div>
 
-  <a class="scroll-hint" href="#how-it-works" aria-label="Learn more — scroll to how Circle works">
+  <div class="scroll-hint" aria-hidden="true">
     <span>Learn more</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-  </a>
+  </div>
 </section>
 
 <!-- ── TRUTH ──────────────────────────────────────────────────────────── -->
@@ -572,7 +571,7 @@
 </section>
 
 <!-- ── HOW IT WORKS ───────────────────────────────────────────────────── -->
-<section class="how" id="how-it-works">
+<section class="how">
   <p class="section-label">How it works</p>
   <h2 class="section-title">Technology creates awareness. People provide the care.</h2>
 
@@ -609,7 +608,7 @@
       <div class="stat-label">US adults living alone with no automatic safety net</div>
     </div>
     <div>
-      <div class="stat-num">53<span>M</span></div>
+      <div class="stat-num">63<span>M</span></div>
       <div class="stat-label">Primary caregivers who worry about someone every single day</div>
     </div>
     <div>
