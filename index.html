@@ -682,6 +682,9 @@
 <script>
   // Simple waitlist handler
   // Replace the fetch URL below with your form backend (Formspree, Netlify Forms, etc.)
+  // Which group, post or message sent this visitor (e.g. circle site URL ending in ?src=reddit-caregivers)
+  const CAMPAIGN = (new URLSearchParams(location.search).get('src') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40);
+
   async function handleSignup(source) {
     const emailEl = document.getElementById(source + '-email');
     const formWrap = document.getElementById(source + '-form-wrap');
@@ -706,7 +709,7 @@
       const res = await fetch('https://formspree.io/f/xrevvdjr', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ email, source, date: new Date().toISOString() })
+        body: JSON.stringify({ email, source, campaign: CAMPAIGN, date: new Date().toISOString() })
       });
 
       if (res.ok) {
@@ -716,12 +719,18 @@
         throw new Error('Server error');
       }
     } catch (e) {
-      // Fallback: store locally and show success anyway
-      const existing = JSON.parse(localStorage.getItem('circle_waitlist') || '[]');
-      existing.push({ email, source, date: new Date().toISOString() });
-      localStorage.setItem('circle_waitlist', JSON.stringify(existing));
-      formWrap.style.display = 'none';
-      successEl.style.display = 'block';
+      // Do not pretend it worked: a lost signup is a lost person. Show a retry message.
+      btn.textContent = 'Join the waitlist';
+      btn.disabled = false;
+      let err = formWrap.querySelector('.form-error');
+      if (!err) {
+        err = document.createElement('p');
+        err.className = 'form-error';
+        err.setAttribute('role', 'alert');
+        err.style.cssText = 'color:#fff;background:rgba(220,50,50,0.35);padding:0.5rem 0.75rem;border-radius:8px;margin-top:0.6rem;font-size:0.9rem;';
+        formWrap.appendChild(err);
+      }
+      err.textContent = "Sorry, that didn't go through. Please check your connection and try again.";
     }
   }
 
