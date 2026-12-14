@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circle Support — Submit a ticket</title>
+<meta name="description" content="Need help with the Circle app? Send us a support ticket and we'll get back to you.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --navy:#1B2A4A; --navy-l:#E8EDF5; --gold-d:#8A6408; --white:#fff; --off:#F7F8FA; --gray:#4B5563; --gray-l:#D1D5DB; --text:#1a1a2e; }
+  body { font-family:'Inter',sans-serif; color:var(--text); background:var(--off); line-height:1.6; -webkit-font-smoothing:antialiased; }
+  header { background:var(--navy); color:var(--white); text-align:center; padding:2.5rem 1.5rem 3rem; }
+  header a.brand { display:inline-flex; align-items:center; gap:.6rem; color:var(--white); text-decoration:none; font-weight:600; letter-spacing:.2em; text-transform:uppercase; font-size:.85rem; margin-bottom:1.4rem; }
+  header img { width:36px; height:36px; border-radius:9px; }
+  h1 { font-family:'Lora',serif; font-weight:400; font-size:clamp(1.8rem,5vw,2.6rem); line-height:1.2; }
+  header p { margin:.8rem auto 0; max-width:34rem; color:rgba(255,255,255,.82); }
+  main { max-width:36rem; margin:-1.6rem auto 3rem; padding:0 1.25rem; }
+  .card { background:var(--white); border-radius:16px; padding:1.75rem; box-shadow:0 6px 24px rgba(27,42,74,.12); }
+  .emergency { background:#FDF6E3; border-left:4px solid var(--gold-d); padding:.8rem 1rem; border-radius:8px; margin-bottom:1.4rem; font-size:.95rem; }
+  label { display:block; font-weight:600; font-size:.92rem; margin:1.1rem 0 .35rem; }
+  .hint { font-weight:400; color:var(--gray); font-size:.85rem; }
+  input, select, textarea { width:100%; font:inherit; padding:.75rem .9rem; border:1px solid var(--gray-l); border-radius:10px; background:var(--white); color:var(--text); }
+  input:focus, select:focus, textarea:focus { outline:3px solid #B8C6E4; border-color:var(--navy); }
+  textarea { min-height:9rem; resize:vertical; }
+  button { margin-top:1.5rem; width:100%; background:var(--gold-d); color:var(--white); border:0; border-radius:10px; padding:.95rem; font:inherit; font-weight:600; cursor:pointer; }
+  button:hover { background:#6f5006; }
+  .alt { margin-top:1.4rem; font-size:.92rem; color:var(--gray); text-align:center; }
+  .alt a, footer a { color:var(--navy); }
+  .sent { display:none; background:#E8F5EC; border-left:4px solid #1F7A3D; padding:1rem; border-radius:8px; margin-bottom:1.2rem; }
+  .hidden { position:absolute; left:-9999px; }
+  footer { text-align:center; color:var(--gray); font-size:.85rem; padding:0 1.25rem 2.5rem; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/circle-logo.png" alt="">Circle</a>
+  <h1>How can we help?</h1>
+  <p>Send us a ticket and we'll reply by email, usually within one to two business days.</p>
+</header>
+
+<main>
+  <div class="card">
+    <div class="sent" id="sent" role="status"><strong>Thank you. Your ticket was sent.</strong><br>We'll reply to the email you gave us.</div>
+    <p class="emergency"><strong>In an emergency, call 911.</strong> Circle can't contact emergency services for you.</p>
+
+    <form name="support" method="POST" action="/help?sent=1" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="support">
+      <p class="hidden"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required>
+
+      <label for="email">Your email <span class="hint">(we'll reply here)</span></label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+
+      <label for="topic">What do you need help with?</label>
+      <select id="topic" name="topic" required>
+        <option value="">Choose one</option>
+        <option>Alerts or notifications</option>
+        <option>Joining or inviting my Circle</option>
+        <option>Account or sign-in</option>
+        <option>Billing or subscription</option>
+        <option>Something isn't working</option>
+        <option>Other</option>
+      </select>
+
+      <label for="device">Your phone</label>
+      <select id="device" name="device">
+        <option value="">Not sure / not applicable</option>
+        <option>iPhone</option>
+        <option>Android</option>
+      </select>
+
+      <label for="message">Tell us what happened</label>
+      <textarea id="message" name="message" required></textarea>
+      <p class="hint" style="margin-top:.4rem">Please don't include passwords or medical details.</p>
+
+      <button type="submit">Send ticket</button>
+    </form>
+
+    <p class="alt">Prefer email? Write to <a href="mailto:founder@edac.app">founder@edac.app</a>.</p>
+  </div>
+</main>
+
+<footer>
+  <p>© 2026 EDAC, Inc. · doing business as Circle · <a href="/legal.html#privacy">Privacy Policy</a> · <a href="/legal.html#terms">Terms of Service</a></p>
+</footer>
+
+<script>
+  if (new URLSearchParams(location.search).get('sent') === '1') {
+    document.getElementById('sent').style.display = 'block';
+    document.querySelector('form[name="support"]').style.display = 'none';
+  }
+</script>
+</body>
+</html>
