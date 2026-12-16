@@ -369,7 +369,7 @@
     <span class="wordmark">Circle</span>
     <h1>Privacy Policy &amp; Terms of Service</h1>
     <div class="meta-row">
-      <span>Effective September 6, 2026</span>
+      <span>Effective December 16, 2026</span>
       <span>&middot;</span>
       <span>Contact <a href="mailto:bparrott@gabbymyles.com">bparrott@gabbymyles.com</a></span>
       <span>&middot;</span>
@@ -440,9 +440,11 @@
           <tr><th>Category</th><th>What it includes</th></tr>
           <tr><td>Account information</td><td>Your name, email address, and phone number.</td></tr>
           <tr><td>Defender information</td><td>The name and phone number of each trusted contact you invite, and the notification preferences they choose.</td></tr>
-          <tr><td>Activity signals</td><td>On-device motion data and check-in timestamps used to determine whether you've been active, and the resulting status of your daily check-in.</td></tr>
-          <tr><td>Message records</td><td>A log that an alert was sent, to whom, and when — not the content of any reply.</td></tr>
-          <tr><td>Device &amp; technical data</td><td>Push-notification token, app version, and basic diagnostic logs used to keep the app working.</td></tr>
+          <tr><td>Activity signals</td><td>Your phone's step count and activity (such as walking or riding in a car), when your phone last moved or was used, and your check-in times. We use them to tell whether you've been active, and to set the status of your daily check-in.</td></tr>
+          <tr><td>Location</td><td>Only if you turn on location sharing: your phone's last known location, taken only while Circle is running (while the app is open, at the end of your monitored hours, and when Circle asks if you're OK). Each new location replaces the one before. We keep no location history.</td></tr>
+          <tr><td>Problem reports</td><td>What you write when you report a problem, a photo if you attach one, and your phone model, system version, app version, and which phone permissions Circle had at that moment.</td></tr>
+          <tr><td>Message records</td><td>A log of each alert we sent: to whom, when, and what it said. We do not record the content of any reply.</td></tr>
+          <tr><td>Device &amp; technical data</td><td>Push-notification token, app version, and crash and performance reports used to keep the app working.</td></tr>
         </table>
       </section>
 
@@ -459,10 +461,10 @@
 
       <section class="clause" id="p4">
         <h2><span class="num">4</span>How we share it</h2>
-        <p>We do not sell your information. We share it only as needed to run the service:</p>
+        <p>We do not sell your information or use it for advertising. We share it only as needed to run the service:</p>
         <ul>
-          <li><strong>With your Defenders</strong> — limited to the alert itself (that you may need checking on), not your ongoing activity data or location history.</li>
-          <li><strong>With service providers</strong> who process data on our behalf under their own confidentiality and security obligations: Twilio (delivers SMS and phone-call alerts), Supabase (hosts our database and backend), and Apple/Google/Expo (deliver push notifications).</li>
+          <li><strong>With your Defenders</strong>: the alert itself (that you may need checking on) and, from the Urgent level, when your phone last moved. If you turned on location sharing, the Defenders you chose can see your last known location once your status reaches Critical. They never see your step count or a history of where you've been.</li>
+          <li><strong>With service providers</strong> who process data on our behalf under their own confidentiality and security obligations: Twilio (delivers SMS and phone-call alerts), Supabase (hosts our database and backend), Apple/Google/Expo (deliver push notifications), and Sentry (receives crash and performance reports).</li>
           <li><strong>When required by law</strong>, such as in response to a valid legal request.</li>
         </ul>
       </section>
@@ -484,7 +486,9 @@
 
       <section class="clause" id="p6">
         <h2><span class="num">6</span>Retention</h2>
-        <p>We keep your information for as long as your account is active. If you delete your account, we delete or anonymize your information within a reasonable period afterward, except where we're required to keep it longer by law.</p>
+        <p>We keep your information for as long as your account is active. Your location is never kept as a history: each new location replaces the one before.</p>
+        <p>When you delete your account in the app, it is deleted from Circle right away: your account and sign-in, your Daily Cycle and status history, your last known location, the Defenders you invited and the record of alerts sent to them, and your problem reports with any photos. If you were a Defender for someone, you are removed from their Circle. If you ask us by email instead, we delete it within 30 days.</p>
+        <p>Copies in our database backups and in our service providers' records (such as text and call logs and crash reports) are removed within 30 days after that. We keep a record longer only where the law requires it.</p>
       </section>
 
       <section class="clause" id="p7">
@@ -495,7 +499,9 @@
       <section class="clause" id="p8">
         <h2><span class="num">8</span>Your choices</h2>
         <ul>
-          <li>Access, correct, or request deletion of your information by emailing <a href="mailto:bparrott@gabbymyles.com">bparrott@gabbymyles.com</a>.</li>
+          <li>Delete your account and everything in it from the app (Settings, then Delete my account), or by email if you can't open the app. <a href="delete-account.html">How to delete your account</a>.</li>
+          <li>Turn location sharing on or off in the app at any time, and allow or refuse the Physical Activity (Motion &amp; Fitness) and Location permissions in your phone's settings. Circle works without them, with fewer signs to go on.</li>
+          <li>Access or correct your information by emailing <a href="mailto:bparrott@gabbymyles.com">bparrott@gabbymyles.com</a>.</li>
           <li>Manage notification channels (text, call, or both) directly within the app.</li>
           <li>Defenders may decline an invitation, or opt out of future messages at any time by replying STOP.</li>
         </ul>
