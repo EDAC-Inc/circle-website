@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Circle — Checkout finished</title>
+<meta name="description" content="Go back to the Circle app.">
+<meta name="robots" content="noindex">
+<!--
+  Where Stripe returns after checkout (CIR-37), as
+  plan-success.html?session_id=... (create-checkout's success_url, app repo).
+
+  The page does not know whether the plan is active: only Stripe's message
+  to our server (stripe-webhook) turns it on. So it says the checkout is
+  finished and nothing more. session_id is removed from the address bar and
+  history at once; it is never shown, kept, sent or logged.
+-->
+<script>
+  // Opens the Circle app on the member's plan, which it reads from the
+  // server. KEEP IN SYNC with the app's handler for this path (CIR-37).
+  var OPEN_APP_URL = 'circle://plan';
+
+  var fromCheckout = new URLSearchParams(location.search).has('session_id');
+  if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1B2A4A;
+    --navy-m:  #2A3F6A;
+    --navy-l:  #E8EDF5;
+    --gold:    #B8860B;
+    --gold-l:  #D4A017;
+    --gold-bg: #FDF6E3;
+    --gold-d:  #8A6408;
+    --white:   #FFFFFF;
+    --off:     #F7F8FA;
+    --gray:    #5F6673;
+    --gray-l:  #E5E7EB;
+    --text:    #1a1a2e;
+    --error:   #B3261E;
+    --error-bg:#FBEAE9;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--gold-d); }
+
+  .hero {
+    background: var(--navy);
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -160px; right: -160px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.18);
+    pointer-events: none;
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 6vw, 2.5rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.72);
+    max-width: 420px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  main { flex: 1; max-width: 440px; width: 100%; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+
+  .card {
+    background: var(--off);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+  }
+
+  h2 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 0.6rem;
+  }
+  p { margin-bottom: 1rem; }
+  .muted { color: var(--gray); font-size: 0.95rem; }
+
+
+
+  .notice {
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+  }
+  .notice.error { background: var(--error-bg); color: var(--error); }
+  .notice.ok { background: var(--gold-bg); color: var(--gold-d); }
+
+
+  .back { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; }
+
+  footer { background: #111827; padding: 1.75rem 1.25rem; text-align: center; }
+  .footer-word { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0.25rem; }
+  .footer-copy a { color: rgba(255,255,255,0.8); }
+
+  [hidden] { display: none !important; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    color: var(--white);
+    font: 600 1rem 'Inter', sans-serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--navy-m); }
+  .btn:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 2px; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a href="/" class="wordmark">Circle</a>
+  <h1 id="title">Back to Circle</h1>
+  <p>Everything else happens in the app.</p>
+</header>
+
+<main>
+  <div class="card">
+    <section id="state-done" hidden>
+      <h2>Thank you</h2>
+      <p class="muted">Go back to the Circle app to see your plan. It can take a minute to show up there.</p>
+    </section>
+
+    <!-- Opened without coming from checkout, reloaded, or JavaScript off -->
+    <section id="state-unknown">
+      <h2>Check your plan in the app</h2>
+      <p class="muted">If you've just finished checkout, go back to the Circle app to see your plan.</p>
+    </section>
+
+    <a id="open" class="btn" href="circle://plan">Open Circle</a>
+    <p class="muted" style="margin:1rem 0 0">If the button does nothing, open Circle on the phone where you use it.</p>
+  </div>
+
+  <a class="back" href="/">&larr; everyonedeservesacircle.com</a>
+</main>
+
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="footer-word">Circle</p>
+  <p class="footer-copy">© 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="footer-copy"><a href="/guide.html">How Circle works</a> · <a href="/legal.html#privacy">Privacy Policy</a> · <a href="/legal.html#terms">Terms of Service</a></p>
+</footer>
+
+<script>
+(function () {
+  document.getElementById('open').href = OPEN_APP_URL;
+  if (!fromCheckout) return;
+  document.getElementById('title').textContent = 'Checkout finished';
+  document.getElementById('state-unknown').hidden = true;
+  document.getElementById('state-done').hidden = false;
+})();
+</script>
+</body>
+</html>

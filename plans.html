@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Circle — Choose your plan</title>
+<meta name="description" content="Choose a Circle plan.">
+<meta name="robots" content="noindex">
+<!--
+  Plans page (CIR-37). The Circle app opens it in the phone's browser as
+  plans.html#t=<token>. KEEP IN SYNC with the app repo's create-checkout
+  Edge Function, whose header is the contract.
+
+  The token says which member this is. It works once, for 10 minutes. It is
+  in the fragment (#) because browsers never send that part to a server. It is
+  taken out of the address bar and history as soon as the page starts, is
+  kept only in memory, and is sent only to create-checkout. The page never
+  logs it, and the referrer policy above keeps it from other sites.
+
+  There are no keys here. Payment happens on Stripe's own page, and prices
+  are charged from Stripe: the ones in CONFIG are only what is shown.
+-->
+<script>
+  var CirclePlans = (function () {
+    // Everything that may change. `trial` and trialDays must match the server
+    // (CHECKOUT_TRIAL_PLANS and CHECKOUT_TRIAL_DAYS). `yearly` is what Stripe
+    // charges and must match it; `monthly` is a twelfth of it, shown first.
+    var CONFIG = {
+      trialDays: 7,
+      plans: [
+        { id: 'basic', name: 'Circle Basic', monthly: '$4.92', yearly: '$59', trial: false,
+          features: ['1 Defender', 'Push and text alerts when you reach Critical'] },
+        { id: 'plus', name: 'Circle Plus', monthly: '$8.25', yearly: '$99', trial: true,
+          features: ['Up to 5 Defenders', 'Vulnerable Windows', 'Push, text and phone call alerts'] }
+      ],
+      liveApi: 'https://bbaawkvpixfgyzlwdrpd.supabase.co',
+      testApi: 'https://dmxyungphmzfusuhmodc.supabase.co',
+      checkoutHost: 'checkout.stripe.com',
+      timeoutMs: 30000
+    };
+
+    // The test project only when the page is served from this computer.
+    // Nothing in the address can switch it on the live site.
+    function apiFor(hostname) {
+      var local = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+      return local ? CONFIG.testApi : CONFIG.liveApi;
+    }
+
+    // Only Stripe's own checkout page is ever opened.
+    function isCheckoutUrl(url) {
+      try {
+        var u = new URL(url);
+        return u.protocol === 'https:' && u.hostname === CONFIG.checkoutHost;
+      } catch (e) { return false; }
+    }
+
+    // What a create-checkout answer means for the page:
+    //   go       open `url`
+    //   link     the link is no good: open Plans from the app again
+    //   already  the member has a plan
+    //   retry    show a message; they can press a plan again with `token`
+    function outcome(answer, token) {
+      answer = answer || {};
+      if (isCheckoutUrl(answer.url)) return { show: 'go', url: answer.url };
+      if (answer.code === 'link_expired') return { show: 'link' };
+      if (answer.code === 'already_subscribed') return { show: 'already' };
+      // A spent token comes back with a fresh one. Without one, the old is
+      // tried again: if it was spent after all, the answer is link_expired.
+      return { show: 'retry', token: answer.retryToken || token };
+    }
+
+    var token = (new URLSearchParams(location.hash.replace(/^#/, '')).get('t') || '').trim();
+    if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+
+    return { CONFIG: CONFIG, apiFor: apiFor, isCheckoutUrl: isCheckoutUrl, outcome: outcome, token: token };
+  })();
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1B2A4A;
+    --navy-m:  #2A3F6A;
+    --navy-l:  #E8EDF5;
+    --gold:    #B8860B;
+    --gold-l:  #D4A017;
+    --gold-bg: #FDF6E3;
+    --gold-d:  #8A6408;
+    --white:   #FFFFFF;
+    --off:     #F7F8FA;
+    --gray:    #5F6673;
+    --gray-l:  #E5E7EB;
+    --text:    #1a1a2e;
+    --error:   #B3261E;
+    --error-bg:#FBEAE9;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--gold-d); }
+
+  .hero {
+    background: var(--navy);
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -160px; right: -160px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.18);
+    pointer-events: none;
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 6vw, 2.5rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.72);
+    max-width: 420px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  main { flex: 1; max-width: 440px; width: 100%; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+
+  .card {
+    background: var(--off);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+  }
+
+  h2 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 0.6rem;
+  }
+  p { margin-bottom: 1rem; }
+  .muted { color: var(--gray); font-size: 0.95rem; }
+
+
+
+  .notice {
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+  }
+  .notice.error { background: var(--error-bg); color: var(--error); }
+  .notice.ok { background: var(--gold-bg); color: var(--gold-d); }
+
+
+  .back { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; }
+
+  footer { background: #111827; padding: 1.75rem 1.25rem; text-align: center; }
+  .footer-word { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0.25rem; }
+  .footer-copy a { color: rgba(255,255,255,0.8); }
+
+  [hidden] { display: none !important; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    color: var(--white);
+    font: 600 1rem 'Inter', sans-serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--navy-m); }
+  .btn:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 2px; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+
+  .plan { background: var(--off); border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+  .plan h2 { margin-bottom: 0.1rem; }
+  .price { font-size: 1.6rem; font-weight: 600; color: var(--navy); margin-bottom: 0; }
+  .billed { font-size: 0.95rem; color: var(--gray); margin-bottom: 0.6rem; }
+  .price span { font-size: 0.95rem; font-weight: 400; color: var(--gray); }
+  .plan ul { padding-left: 1.2rem; margin-bottom: 1.2rem; }
+  /* A phone shows the plans one under the other; a wider window, side by
+     side, with the button of each card on the same line. */
+  @media (min-width: 760px) {
+    main.plans-page { max-width: 880px; }
+    #plans { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    #plans .plan { margin-bottom: 0; display: flex; flex-direction: column; }
+    #plans .plan ul { flex: 1; }
+  }
+  .plan li { margin-bottom: 0.3rem; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a href="/" class="wordmark">Circle</a>
+  <h1>Choose your plan</h1>
+  <p>You can change or cancel it at any time.</p>
+</header>
+
+<main class="plans-page">
+  <section id="state-plans" hidden>
+    <div id="message" class="notice error" role="alert" hidden></div>
+    <p id="trial" class="notice ok" hidden></p>
+    <div id="plans"></div>
+    <p class="muted">Plans are paid once a year and renew every year until you cancel. Payment is handled by Stripe. By choosing a plan you agree to our <a href="/legal.html#terms" target="_blank" rel="noopener">Terms of Service</a>.</p>
+  </section>
+
+  <section id="state-already" class="card" tabindex="-1" hidden>
+    <h2>You already have a plan</h2>
+    <p class="muted">To change or cancel it, go back to the Circle app and tap <strong>Manage plan</strong>.</p>
+  </section>
+
+  <!-- No link, a used or old one, or JavaScript off -->
+  <section id="state-link" class="card" tabindex="-1">
+    <h2>Open this page from the app</h2>
+    <p class="muted">For your safety, the link to this page works once and only for a few minutes. Go back to the Circle app and open <strong>Plans</strong> again.</p>
+  </section>
+
+  <a class="back" href="/">&larr; everyonedeservesacircle.com</a>
+</main>
+
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="footer-word">Circle</p>
+  <p class="footer-copy">© 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="footer-copy"><a href="/guide.html">How Circle works</a> · <a href="/legal.html#privacy">Privacy Policy</a> · <a href="/legal.html#terms">Terms of Service</a></p>
+</footer>
+
+<script>
+(function () {
+  var P = CirclePlans, C = P.CONFIG;
+  var token = P.token;
+  var busy = false;
+  var byId = function (id) { return document.getElementById(id); };
+  var buttons = [];
+
+  function show(name, moveFocus) {
+    ['plans', 'already', 'link'].forEach(function (s) { byId('state-' + s).hidden = s !== name; });
+    if (moveFocus) byId('state-' + name).focus();
+  }
+
+  function setBusy(on, pressed) {
+    busy = on;
+    buttons.forEach(function (b) {
+      b.disabled = on;
+      b.textContent = on && b === pressed ? 'Opening checkout…' : b.dataset.label;
+    });
+  }
+
+  function say(text) {
+    byId('message').textContent = text || '';
+    byId('message').hidden = !text;
+  }
+
+  function tryAgain(text) {
+    setBusy(false);
+    say(text);
+    byId('message').scrollIntoView({ block: 'center' });
+  }
+
+  async function choose(plan, button) {
+    if (busy) return;
+    setBusy(true, button);
+    say('');
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, C.timeoutMs);
+    var answer;
+    try {
+      var res = await fetch(P.apiFor(location.hostname) + '/functions/v1/create-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token, plan: plan }),
+        signal: stop.signal
+      });
+      answer = await res.json();
+    } catch (e) {
+      // No answer. If the token was used after all, the next try says so.
+      tryAgain("We couldn't reach Circle. Check your connection and choose a plan again.");
+      return;
+    } finally {
+      clearTimeout(timer);
+    }
+    var next = P.outcome(answer, token);
+    if (next.show === 'go') {
+      token = '';
+      location.assign(next.url);
+      return; // the buttons stay off while Stripe's page loads
+    }
+    if (next.show === 'retry') {
+      token = next.token;
+      tryAgain("Checkout couldn't be opened, and you haven't been charged. Please choose a plan again.");
+      return;
+    }
+    token = '';
+    show(next.show, true);
+  }
+
+  C.plans.forEach(function (plan) {
+    var card = document.createElement('div');
+    card.className = 'plan';
+    var add = function (tag, text, parent) {
+      var el = document.createElement(tag);
+      el.textContent = text;
+      (parent || card).appendChild(el);
+      return el;
+    };
+    add('h2', plan.name);
+    var price = add('p', plan.monthly + ' ');
+    price.className = 'price';
+    add('span', 'per month', price);
+    add('p', 'Billed yearly at ' + plan.yearly).className = 'billed';
+    var list = add('ul', '');
+    plan.features.forEach(function (f) { add('li', f, list); });
+    var button = add('button', 'Choose ' + plan.name);
+    button.type = 'button';
+    button.className = 'btn';
+    button.dataset.label = button.textContent;
+    button.addEventListener('click', function () { choose(plan.id, button); });
+    buttons.push(button);
+    byId('plans').appendChild(card);
+  });
+
+  // Never promised to everyone: the trial is for a member's first plan.
+  var withTrial = C.plans.filter(function (p) { return p.trial; });
+  if (withTrial.length) {
+    var which = withTrial.length === C.plans.length ? 'it' : withTrial.map(function (p) { return p.name; }).join(' or ');
+    var then = withTrial.length === 1 ? withTrial[0].yearly + ' for the year' : 'for the year';
+    byId('trial').textContent = 'If this is your first Circle plan, ' + which + ' starts with a ' + C.trialDays +
+      "-day free trial. You'll need a card to start. We charge it " + then +
+      ' when the trial ends, unless you cancel before then.';
+    byId('trial').hidden = false;
+  }
+
+  // Back from Stripe to a page the browser kept: its token is spent.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && !token) show('link');
+  });
+
+  show(token ? 'plans' : 'link');
+})();
+</script>
+</body>
+</html>
