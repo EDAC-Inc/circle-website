@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Circle — Give a Circle</title>
+<meta name="description" content="Pay for someone else's Circle plan.">
+<meta name="robots" content="noindex">
+<!--
+  Gift page (CIR-74). Anyone can open it: the giver needs no Circle account.
+  KEEP IN SYNC with the app repo's create-gift-checkout Edge Function, whose
+  header is the contract.
+
+  The giver types the mobile number of the person the plan is for, picks a
+  plan and how long, and pays on Stripe's own page. The person accepts the
+  gift in the Circle app, where their number is confirmed by a texted code.
+
+  Privacy: the page and the server never say whether the number has a Circle
+  account. The number is sent only to create-gift-checkout, is not put in
+  the address, and is not kept by the page.
+
+  There are no keys here. Prices are charged from Stripe: the ones in CONFIG
+  are only what is shown, and must match plans.html.
+-->
+<script>
+  var CircleGift = (function () {
+    var CONFIG = {
+      plans: [
+        { id: 'basic', name: 'Circle Essentials', yearly: '$59', line: '1 Defender, push and text alerts' },
+        { id: 'plus', name: 'Circle Plus', yearly: '$99', line: 'Up to 8 Defenders, push, text and phone call alerts' }
+      ],
+      kinds: [
+        { id: 'once', name: 'One year', line: 'You pay once. It ends after a year.' },
+        { id: 'yearly', name: 'Every year', line: 'Renews each year until you cancel.' }
+      ],
+      liveApi: 'https://bbaawkvpixfgyzlwdrpd.supabase.co',
+      testApi: 'https://jcxbtnpghgqqrmjritra.supabase.co',
+      // Netlify's preview and branch addresses of this site end like this.
+      // The live site's own Netlify address has no "--" and is not one of them.
+      previewHostEnd: '--heartfelt-granita-bf1c79.netlify.app',
+      checkoutHost: 'checkout.stripe.com',
+      nameMax: 60,
+      timeoutMs: 30000
+    };
+
+    // The test project when the page is served from this computer, or from
+    // one of Netlify's preview addresses of this site (the staging website).
+    // Every other host, the live site included, gets the live project.
+    // Nothing in the address can switch it on the live site. (As plans.html.)
+    function apiFor(hostname) {
+      var local = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+      var preview = hostname.length > CONFIG.previewHostEnd.length &&
+        hostname.slice(-CONFIG.previewHostEnd.length) === CONFIG.previewHostEnd;
+      return local || preview ? CONFIG.testApi : CONFIG.liveApi;
+    }
+
+    // Only Stripe's own checkout page is ever opened.
+    function isCheckoutUrl(url) {
+      try {
+        var u = new URL(url);
+        return u.protocol === 'https:' && u.hostname === CONFIG.checkoutHost;
+      } catch (e) { return false; }
+    }
+
+    // Ten digits, or eleven starting with 1 (as the server reads it); else null.
+    function usPhone(text) {
+      var digits = String(text || '').replace(/\D/g, '');
+      if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
+      return digits.length === 10 ? digits : null;
+    }
+
+    // What a create-gift-checkout answer means for the page: open `url`, or
+    // say `text` (and point at the number when it is the number's fault).
+    function outcome(answer) {
+      answer = answer || {};
+      if (isCheckoutUrl(answer.url)) return { go: answer.url };
+      if (answer.code === 'bad_phone') return { text: 'Enter a 10-digit US mobile number.', field: 'phone' };
+      if (answer.code === 'too_many') return { text: 'Too many gifts were started for this number today. Please try again tomorrow. You haven\'t been charged.' };
+      return { text: 'Checkout couldn\'t be opened, and you haven\'t been charged. Please try again.' };
+    }
+
+    if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+
+    return { CONFIG: CONFIG, apiFor: apiFor, isCheckoutUrl: isCheckoutUrl, usPhone: usPhone, outcome: outcome };
+  })();
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1B2A4A;
+    --navy-m:  #2A3F6A;
+    --navy-l:  #E8EDF5;
+    --gold:    #B8860B;
+    --gold-l:  #D4A017;
+    --gold-bg: #FDF6E3;
+    --gold-d:  #8A6408;
+    --white:   #FFFFFF;
+    --off:     #F7F8FA;
+    --gray:    #5F6673;
+    --gray-l:  #E5E7EB;
+    --text:    #1a1a2e;
+    --error:   #B3261E;
+    --error-bg:#FBEAE9;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--gold-d); }
+
+  .hero {
+    background: var(--navy);
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -160px; right: -160px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.18);
+    pointer-events: none;
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 6vw, 2.5rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.72);
+    max-width: 420px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  main { flex: 1; max-width: 440px; width: 100%; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+
+  .card {
+    background: var(--off);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+  }
+
+  h2 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 0.6rem;
+  }
+  p { margin-bottom: 1rem; }
+  .muted { color: var(--gray); font-size: 0.95rem; }
+
+
+
+  .notice {
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+  }
+  .notice.error { background: var(--error-bg); color: var(--error); }
+  .notice.ok { background: var(--gold-bg); color: var(--gold-d); }
+
+
+  .back { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; }
+
+  footer { background: #111827; padding: 1.75rem 1.25rem; text-align: center; }
+  .footer-word { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0.25rem; }
+  .footer-copy a { color: rgba(255,255,255,0.8); }
+
+  [hidden] { display: none !important; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    color: var(--white);
+    font: 600 1rem 'Inter', sans-serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--navy-m); }
+  .btn:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 2px; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+
+  form { display: grid; gap: 1.5rem; }
+  .field { display: grid; gap: 0.4rem; }
+  .field > label, legend { font-weight: 600; font-size: 0.95rem; color: var(--navy); }
+  .hint { font-size: 0.88rem; color: var(--gray); }
+  input[type="tel"], input[type="text"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid #9AA3B2;
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--text);
+    font: 400 1rem 'Inter', sans-serif;
+  }
+  input:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .field-error { font-size: 0.88rem; color: var(--error); }
+  fieldset { border: 0; min-width: 0; display: grid; gap: 0.6rem; }
+  legend { padding: 0; margin-bottom: 0.6rem; }
+  .choices { display: grid; gap: 0.6rem; }
+  @media (min-width: 420px) { .choices { grid-template-columns: 1fr 1fr; } }
+  .choice { position: relative; display: block; cursor: pointer; }
+  .choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .choice span.box {
+    display: block;
+    height: 100%;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid #9AA3B2;
+    border-radius: 12px;
+    background: var(--white);
+  }
+  .choice strong { display: block; color: var(--navy); font-weight: 600; }
+  .choice .amount { display: block; font-size: 1.25rem; font-weight: 600; color: var(--navy); }
+  .choice small { display: block; font-size: 0.85rem; color: var(--gray); line-height: 1.4; }
+  .choice input:checked + span.box { border: 2px solid var(--gold-d); background: var(--gold-bg); padding: calc(0.85rem - 1px) calc(0.9rem - 1px); }
+  .choice input:focus-visible + span.box { outline: 3px solid var(--gold-l); outline-offset: 2px; }
+  .promise { display: grid; gap: 0.5rem; padding-left: 1.2rem; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a href="/" class="wordmark">Circle</a>
+  <h1>Give a Circle</h1>
+  <p>Pay for someone's plan. They own the account, and you see nothing of it.</p>
+</header>
+
+<main>
+  <noscript><p class="notice error">This page needs JavaScript to open the payment page.</p></noscript>
+  <form id="gift" novalidate>
+    <div id="message" class="notice error" role="alert" hidden></div>
+
+    <div class="field">
+      <label for="phone">Their mobile number</label>
+      <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(312) 555-0142" aria-describedby="phone-hint phone-error" required>
+      <span id="phone-hint" class="hint">A US number. They accept the gift in the Circle app, with a code texted to this number.</span>
+      <span id="phone-error" class="field-error" hidden>Enter a 10-digit US mobile number.</span>
+    </div>
+
+    <fieldset>
+      <legend>Plan</legend>
+      <div id="plans" class="choices"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>How long</legend>
+      <div id="kinds" class="choices"></div>
+    </fieldset>
+
+    <div class="field">
+      <label for="giver">Your name <span class="hint">(optional)</span></label>
+      <input id="giver" name="giver" type="text" autocomplete="name" maxlength="60" aria-describedby="giver-hint">
+      <span id="giver-hint" class="hint">Shown to them with the gift, so they know who it is from.</span>
+    </div>
+
+    <button id="pay" type="submit" class="btn">Continue to payment</button>
+
+    <ul class="promise muted">
+      <li>You only pay. You can't see their status, their Defenders, their location or their settings.</li>
+      <li>If the gift isn't accepted within 30 days, you get your money back.</li>
+      <li>Payment is handled by Stripe. By continuing you agree to our <a href="/legal.html#terms" target="_blank" rel="noopener">Terms of Service</a>.</li>
+    </ul>
+  </form>
+
+  <a class="back" href="/">&larr; everyonedeservesacircle.com</a>
+</main>
+
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="footer-word">Circle</p>
+  <p class="footer-copy">© 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="footer-copy"><a href="/guide.html">How Circle works</a> · <a href="/legal.html#privacy">Privacy Policy</a> · <a href="/legal.html#terms">Terms of Service</a></p>
+</footer>
+
+<script>
+(function () {
+  var G = CircleGift, C = G.CONFIG;
+  var byId = function (id) { return document.getElementById(id); };
+  var busy = false;
+
+  function choices(holder, name, items, text) {
+    items.forEach(function (item, i) {
+      var label = document.createElement('label');
+      label.className = 'choice';
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = name;
+      input.value = item.id;
+      // Starts on Circle Plus, for one year.
+      input.checked = name === 'plan' ? item.id === 'plus' : i === 0;
+      var box = document.createElement('span');
+      box.className = 'box';
+      text(item).forEach(function (part) {
+        var el = document.createElement(part[0]);
+        if (part[2]) el.className = part[2];
+        el.textContent = part[1];
+        box.appendChild(el);
+      });
+      label.appendChild(input);
+      label.appendChild(box);
+      holder.appendChild(label);
+      input.addEventListener('change', payLabel);
+    });
+  }
+  var picked = function (name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  };
+  var planOf = function (id) { return C.plans.filter(function (p) { return p.id === id; })[0]; };
+
+  // The button says what will be charged, and how often.
+  function payLabel() {
+    if (busy) return;
+    var plan = planOf(picked('plan'));
+    byId('pay').textContent = 'Continue to payment · ' + plan.yearly + (picked('kind') === 'yearly' ? ' a year' : '');
+  }
+
+  choices(byId('plans'), 'plan', C.plans, function (p) {
+    return [['strong', p.name], ['span', p.yearly, 'amount'], ['small', p.line]];
+  });
+  choices(byId('kinds'), 'kind', C.kinds, function (k) {
+    return [['strong', k.name], ['small', k.line]];
+  });
+  payLabel();
+
+  function say(text) {
+    byId('message').textContent = text || '';
+    byId('message').hidden = !text;
+    if (text) byId('message').scrollIntoView({ block: 'center' });
+  }
+
+  function phoneWrong(wrong) {
+    byId('phone').setAttribute('aria-invalid', wrong ? 'true' : 'false');
+    byId('phone-error').hidden = !wrong;
+    if (wrong) byId('phone').focus();
+  }
+  byId('phone').addEventListener('input', function () { phoneWrong(false); });
+
+  function setBusy(on) {
+    busy = on;
+    byId('pay').disabled = on;
+    if (on) byId('pay').textContent = 'Opening checkout…';
+    else payLabel();
+  }
+
+  byId('gift').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (busy) return;
+    say('');
+    var phone = G.usPhone(byId('phone').value);
+    if (!phone) { phoneWrong(true); return; }
+    setBusy(true);
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, C.timeoutMs);
+    var answer;
+    try {
+      var res = await fetch(G.apiFor(location.hostname) + '/functions/v1/create-gift-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: phone,
+          plan: picked('plan'),
+          kind: picked('kind'),
+          giverName: byId('giver').value.trim().slice(0, C.nameMax)
+        }),
+        signal: stop.signal
+      });
+      answer = await res.json();
+    } catch (e) {
+      setBusy(false);
+      say("We couldn't reach Circle, and you haven't been charged. Check your connection and try again.");
+      return;
+    } finally {
+      clearTimeout(timer);
+    }
+    var next = G.outcome(answer);
+    if (next.go) {
+      location.assign(next.go);
+      return; // the button stays off while Stripe's page loads
+    }
+    setBusy(false);
+    if (next.field === 'phone') phoneWrong(true);
+    else say(next.text);
+  });
+
+  // Back from Stripe to a page the browser kept: the button works again.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) setBusy(false);
+  });
+})();
+</script>
+</body>
+</html>
