@@ -94,9 +94,22 @@
     } catch (e) { /* storage is off: not known */ }
     trial = trial === '1' ? true : trial === '0' ? false : null;
 
+    // CIR-74: the member's plan runs on a gift until this moment (seconds
+    // since 1970, from the app), and they take over the payment. Only what
+    // the page says: the server reads the gift itself and sets the day of
+    // the first payment. Kept for this tab like the trial.
+    var from = link.get('from');
+    try {
+      if (/^\d{9,11}$/.test(from || '')) sessionStorage.setItem('circle.from', from);
+      else if (link.get('t')) { sessionStorage.removeItem('circle.from'); from = null; }
+      else from = sessionStorage.getItem('circle.from');
+    } catch (e) { /* storage is off */ }
+    var payFrom = /^\d{9,11}$/.test(from || '') && Number(from) * 1000 > Date.now() ? new Date(Number(from) * 1000) : null;
+    if (payFrom) trial = false;
+
     if (location.search || location.hash) history.replaceState(null, '', location.pathname);
 
-    return { CONFIG: CONFIG, apiFor: apiFor, isCheckoutUrl: isCheckoutUrl, outcome: outcome, token: token, trial: trial };
+    return { CONFIG: CONFIG, apiFor: apiFor, isCheckoutUrl: isCheckoutUrl, outcome: outcome, token: token, trial: trial, payFrom: payFrom };
   })();
 </script>
 <style>
@@ -396,6 +409,18 @@
   // Never promised to everyone: the trial is for a member's first plan.
   // Called again if the server says this phone number has had its trial.
   function offerTrial() {
+    // CIR-74: taking over a gift. Nothing is charged before the gift ends.
+    if (P.payFrom) {
+      C.plans.forEach(function (plan, i) {
+        buttons[i].dataset.label = 'Choose ' + plan.name;
+        buttons[i].textContent = buttons[i].dataset.label;
+      });
+      var day = P.payFrom.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      byId('trial').hidden = false;
+      byId('trial').textContent = 'Your plan is paid by a gift until ' + day + ". You'll need a card today, but nothing is charged now. " +
+        'Your first payment is on ' + day + ', and the gift stops renewing. The plan you choose applies from today.';
+      return;
+    }
     C.plans.forEach(function (plan, i) {
       buttons[i].dataset.label = plan.trial && P.trial ? 'Start ' + C.trialDays + '-day free trial' : 'Choose ' + plan.name;
       buttons[i].textContent = buttons[i].dataset.label;
