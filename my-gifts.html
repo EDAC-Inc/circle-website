@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Circle — My gifts</title>
+<meta name="description" content="The Circle plans you gave.">
+<meta name="robots" content="noindex">
+<!--
+  The giver's page (CIR-74). A giver has no Circle account: they type the
+  email address they paid with and get a link by email. KEEP IN SYNC with
+  the app repo's gift-giver Edge Function, whose header is the contract.
+
+  The link carries a token after "#", which a browser never sends to a
+  server. The page takes it out of the address at once and keeps it for
+  this tab only (sessionStorage); it is sent to gift-giver and nowhere else.
+
+  The page shows only the last four digits of a number, and never says
+  whether an email address has gifts.
+
+  There are no keys here.
+-->
+<script>
+  var CircleGifts = (function () {
+    var CONFIG = {
+      plans: { basic: 'Circle Essentials', plus: 'Circle Plus' },
+      liveApi: 'https://bbaawkvpixfgyzlwdrpd.supabase.co',
+      testApi: 'https://jcxbtnpghgqqrmjritra.supabase.co',
+      // Netlify's preview and branch addresses of this site end like this.
+      // The live site's own Netlify address has no "--" and is not one of them.
+      previewHostEnd: '--heartfelt-granita-bf1c79.netlify.app',
+      portalHost: 'billing.stripe.com',
+      tokenKey: 'circle.gifts.t',
+      timeoutMs: 30000
+    };
+
+    // As gift.html and plans.html: the test project on this computer and on
+    // Netlify's preview addresses of this site, the live project elsewhere.
+    function apiFor(hostname) {
+      var local = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+      var preview = hostname.length > CONFIG.previewHostEnd.length &&
+        hostname.slice(-CONFIG.previewHostEnd.length) === CONFIG.previewHostEnd;
+      return local || preview ? CONFIG.testApi : CONFIG.liveApi;
+    }
+
+    // Only Stripe's own billing page is ever opened.
+    function isPortalUrl(url) {
+      try {
+        var u = new URL(url);
+        return u.protocol === 'https:' && u.hostname === CONFIG.portalHost;
+      } catch (e) { return false; }
+    }
+
+    // The token of an emailed link ("#t=" and 64 hex letters), else null.
+    function tokenFrom(hash) {
+      var m = /^#t=([0-9a-f]{64})$/.exec(String(hash || ''));
+      return m ? m[1] : null;
+    }
+
+    function usPhone(text) {
+      var digits = String(text || '').replace(/\D/g, '');
+      if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
+      return digits.length === 10 ? digits : null;
+    }
+
+    function looksLikeEmail(text) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(text || '').trim());
+    }
+
+    function day(iso) {
+      var d = iso ? new Date(iso) : null;
+      return d && !isNaN(d) ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : null;
+    }
+
+    // What the page says about a gift, and what the giver can do with it.
+    function view(gift) {
+      var until = day(gift.periodEnd);
+      var v = { title: CONFIG.plans[gift.plan] || 'Circle plan', waiting: false, move: false, cancel: false, portal: false };
+      v.who = 'For the number ending in ' + gift.phone;
+      if (gift.status === 'paid') {
+        v.waiting = true;
+        v.label = 'Not accepted yet';
+        v.line = 'They accept it in the Circle app. If it isn\'t accepted within 30 days of your payment, you get your money back.';
+        v.move = true;
+        v.cancel = true;
+      } else if (gift.status === 'accepted') {
+        v.label = 'Accepted';
+        v.line = gift.renews
+          ? 'Renews' + (until ? ' on ' + until : ' every year') + '.'
+          : 'Paid' + (until ? ' until ' + until : '') + '. It doesn\'t renew.';
+        v.portal = gift.kind === 'yearly';
+      } else if (gift.status === 'refunding') {
+        v.label = 'Refund on its way';
+        v.line = 'Your money is being returned to the card you paid with.';
+      } else if (gift.status === 'refunded') {
+        v.label = 'Refunded';
+        v.line = 'Your money was returned to the card you paid with. It can take a few days to show.';
+      } else {
+        v.label = 'Ended';
+        v.line = 'This gift is over.';
+      }
+      return v;
+    }
+
+    // What a refusal means for the page.
+    function refusal(answer) {
+      var code = answer && answer.code;
+      if (code === 'bad_link') return { signOut: true, text: 'This link no longer works. Ask for a new one below.' };
+      if (code === 'bad_phone') return { text: 'Enter a 10-digit US mobile number.' };
+      if (code === 'bad_email') return { text: 'Enter your email address.' };
+      if (code === 'not_waiting') return { reload: true, text: 'This gift was already accepted, refunded or ended.' };
+      if (code === 'too_many') return { text: 'Too many tries. Please try again later.' };
+      return { text: 'That didn\'t work. Please try again.' };
+    }
+
+    return { CONFIG: CONFIG, apiFor: apiFor, isPortalUrl: isPortalUrl, tokenFrom: tokenFrom, usPhone: usPhone, looksLikeEmail: looksLikeEmail, view: view, refusal: refusal };
+  })();
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1B2A4A;
+    --navy-m:  #2A3F6A;
+    --navy-l:  #E8EDF5;
+    --gold:    #B8860B;
+    --gold-l:  #D4A017;
+    --gold-bg: #FDF6E3;
+    --gold-d:  #8A6408;
+    --white:   #FFFFFF;
+    --off:     #F7F8FA;
+    --gray:    #5F6673;
+    --gray-l:  #E5E7EB;
+    --text:    #1a1a2e;
+    --error:   #B3261E;
+    --error-bg:#FBEAE9;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--gold-d); }
+
+  .hero {
+    background: var(--navy);
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -160px; right: -160px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,134,11,0.18);
+    pointer-events: none;
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--gold-l);
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 2rem;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 6vw, 2.5rem);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.72);
+    max-width: 420px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  main { flex: 1; max-width: 440px; width: 100%; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+
+  .card {
+    background: var(--off);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+  }
+
+  h2 {
+    font-family: 'Lora', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--navy);
+    margin-bottom: 0.6rem;
+  }
+  p { margin-bottom: 1rem; }
+  .muted { color: var(--gray); font-size: 0.95rem; }
+
+
+
+  .notice {
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+  }
+  .notice.error { background: var(--error-bg); color: var(--error); }
+  .notice.ok { background: var(--gold-bg); color: var(--gold-d); }
+
+
+  .back { display: inline-block; margin-top: 0.75rem; font-size: 0.9rem; }
+
+  footer { background: #111827; padding: 1.75rem 1.25rem; text-align: center; }
+  .footer-word { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0.25rem; }
+  .footer-copy a { color: rgba(255,255,255,0.8); }
+
+  [hidden] { display: none !important; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    color: var(--white);
+    font: 600 1rem 'Inter', sans-serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--navy-m); }
+  .btn:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 2px; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+
+  form { display: grid; gap: 1.5rem; }
+  .field { display: grid; gap: 0.4rem; }
+  .field > label, legend { font-weight: 600; font-size: 0.95rem; color: var(--navy); }
+  .hint { font-size: 0.88rem; color: var(--gray); }
+  input[type="tel"], input[type="text"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid #9AA3B2;
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--text);
+    font: 400 1rem 'Inter', sans-serif;
+  }
+  input:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 1px; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .field-error { font-size: 0.88rem; color: var(--error); }
+  fieldset { border: 0; min-width: 0; display: grid; gap: 0.6rem; }
+  legend { padding: 0; margin-bottom: 0.6rem; }
+  .choices { display: grid; gap: 0.6rem; }
+  @media (min-width: 420px) { .choices { grid-template-columns: 1fr 1fr; } }
+  .choice { position: relative; display: block; cursor: pointer; }
+  .choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .choice span.box {
+    display: block;
+    height: 100%;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid #9AA3B2;
+    border-radius: 12px;
+    background: var(--white);
+  }
+  .choice strong { display: block; color: var(--navy); font-weight: 600; }
+  .choice .amount { display: block; font-size: 1.25rem; font-weight: 600; color: var(--navy); }
+  .choice small { display: block; font-size: 0.85rem; color: var(--gray); line-height: 1.4; }
+  .choice input:checked + span.box { border: 2px solid var(--gold-d); background: var(--gold-bg); padding: calc(0.85rem - 1px) calc(0.9rem - 1px); }
+  .choice input:focus-visible + span.box { outline: 3px solid var(--gold-l); outline-offset: 2px; }
+  .promise { display: grid; gap: 0.5rem; padding-left: 1.2rem; font-size: 0.95rem; }
+
+  input[type="email"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid #9AA3B2;
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--text);
+    font: 400 1rem 'Inter', sans-serif;
+  }
+  .gifts { display: grid; gap: 1rem; list-style: none; }
+  .gift { background: var(--off); border-radius: 16px; padding: 1.25rem 1.25rem 1.1rem; display: grid; gap: 0.6rem; }
+  .gift h2 { font-size: 1.25rem; margin: 0; }
+  .gift p { margin: 0; }
+  .status { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--navy-l); color: var(--navy); font-size: 0.82rem; font-weight: 600; }
+  .status.waiting { background: var(--gold-bg); color: var(--gold-d); }
+  .actions { display: grid; gap: 0.5rem; margin-top: 0.3rem; }
+  .btn.quiet { background: var(--white); color: var(--navy); border: 1px solid #9AA3B2; }
+  .btn.quiet:hover { background: var(--navy-l); }
+  .btn.danger { background: var(--white); color: var(--error); border: 1px solid var(--error); }
+  .btn.danger:hover { background: var(--error-bg); }
+  .inline { display: grid; gap: 0.5rem; padding-top: 0.3rem; }
+  .linklike { background: none; border: 0; padding: 0; color: var(--gold-d); font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a href="/" class="wordmark">Circle</a>
+  <h1>My gifts</h1>
+  <p>The Circle plans you gave.</p>
+</header>
+
+<main>
+  <noscript><p class="notice error">This page needs JavaScript.</p></noscript>
+  <div id="message" class="notice error" role="alert" hidden></div>
+  <div id="done" class="notice ok" role="status" hidden></div>
+
+  <form id="ask" novalidate hidden>
+    <div class="field">
+      <label for="email">Your email address</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="email-hint" required>
+      <span id="email-hint" class="hint">The one you used when you paid. We'll email you a link to your gifts.</span>
+    </div>
+    <button id="send" type="submit" class="btn">Email me a link</button>
+  </form>
+
+  <section id="list" hidden>
+    <div class="top">
+      <a href="/gift.html">Give another Circle</a>
+      <button id="leave" type="button" class="linklike">Sign out</button>
+    </div>
+    <p id="empty" class="muted" hidden>There are no gifts for this address.</p>
+    <ul id="gifts" class="gifts"></ul>
+  </section>
+
+  <p id="loading" class="muted" hidden>Loading your gifts…</p>
+
+  <a class="back" href="/">&larr; everyonedeservesacircle.com</a>
+</main>
+
+<footer>
+  <img src="/circle-logo.png" alt="Circle" style="width:40px;height:40px;border-radius:10px;margin-bottom:0.75rem;opacity:0.85;">
+  <p class="footer-word">Circle</p>
+  <p class="footer-copy">© 2026 EDAC, Inc. · doing business as Circle · Chicago, IL</p>
+  <p class="footer-copy"><a href="/guide.html">How Circle works</a> · <a href="/legal.html#privacy">Privacy Policy</a> · <a href="/legal.html#terms">Terms of Service</a></p>
+</footer>
+
+<script>
+(function () {
+  var G = CircleGifts, C = G.CONFIG;
+  var byId = function (id) { return document.getElementById(id); };
+  var busy = false;
+
+  // The token leaves the address before anything else happens.
+  var token = G.tokenFrom(location.hash);
+  if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+  try {
+    if (token) sessionStorage.setItem(C.tokenKey, token);
+    else token = G.tokenFrom('#t=' + (sessionStorage.getItem(C.tokenKey) || ''));
+  } catch (e) { /* no storage: the link works until the page is closed */ }
+
+  function say(text, ok) {
+    byId('message').textContent = ok ? '' : text || '';
+    byId('message').hidden = ok || !text;
+    byId('done').textContent = ok ? text || '' : '';
+    byId('done').hidden = !ok || !text;
+    if (text) byId(ok ? 'done' : 'message').scrollIntoView({ block: 'center' });
+  }
+
+  function show(which) {
+    ['ask', 'list', 'loading'].forEach(function (id) { byId(id).hidden = id !== which; });
+  }
+
+  function signOut() {
+    token = null;
+    try { sessionStorage.removeItem(C.tokenKey); } catch (e) { /* nothing kept */ }
+    byId('gifts').textContent = '';
+    show('ask');
+  }
+
+  // One call to gift-giver. Answers the JSON, or null when Circle can't be reached.
+  async function call(body) {
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, C.timeoutMs);
+    try {
+      var res = await fetch(G.apiFor(location.hostname) + '/functions/v1/gift-giver', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: stop.signal
+      });
+      return await res.json();
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Runs one action with every button off. True when it worked.
+  async function act(body, after) {
+    if (busy) return false;
+    busy = true;
+    say('');
+    var buttons = document.querySelectorAll('button');
+    buttons.forEach(function (b) { b.disabled = true; });
+    var answer = await call(body);
+    busy = false;
+    buttons.forEach(function (b) { b.disabled = false; });
+    if (!answer) { say("We couldn't reach Circle. Check your connection and try again."); return false; }
+    if (answer.code) {
+      var r = G.refusal(answer);
+      if (r.signOut) signOut();
+      if (r.reload) await load();
+      say(r.text);
+      return false;
+    }
+    await after(answer);
+    return true;
+  }
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+
+  function button(text, cls, onClick) {
+    var b = el('button', text, 'btn ' + cls);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function giftCard(gift) {
+    var v = G.view(gift);
+    var li = el('li', null, 'gift');
+    li.appendChild(el('h2', v.title));
+    li.appendChild(el('p', v.who, 'muted'));
+    var p = el('p');
+    p.appendChild(el('span', v.label, 'status' + (v.waiting ? ' waiting' : '')));
+    li.appendChild(p);
+    li.appendChild(el('p', v.line, 'muted'));
+    var actions = el('div', null, 'actions');
+    var inline = el('div', null, 'inline');
+    inline.hidden = true;
+
+    if (v.move) {
+      actions.appendChild(button('Send to another number', 'quiet', function () {
+        inline.textContent = '';
+        var id = 'phone-' + gift.id;
+        var label = el('label', 'Their mobile number');
+        label.htmlFor = id;
+        var input = el('input');
+        input.type = 'tel';
+        input.id = id;
+        input.inputMode = 'tel';
+        input.autocomplete = 'off';
+        inline.appendChild(label);
+        inline.appendChild(input);
+        inline.appendChild(button('Send the gift to this number', '', function () {
+          var phone = G.usPhone(input.value);
+          if (!phone) { say('Enter a 10-digit US mobile number.'); input.focus(); return; }
+          act({ action: 'move', token: token, gift: gift.id, phone: phone }, async function () {
+            await load();
+            say('The gift now waits for the number ending in ' + phone.slice(-4) + '.', true);
+          });
+        }));
+        inline.hidden = false;
+        input.focus();
+      }));
+    }
+    if (v.cancel) {
+      actions.appendChild(button('Cancel and refund', 'danger', function () {
+        inline.textContent = '';
+        inline.appendChild(el('p', 'The gift is taken back and your money is returned to your card. This can\'t be undone.', 'muted'));
+        inline.appendChild(button('Yes, cancel and refund', 'danger', function () {
+          act({ action: 'cancel', token: token, gift: gift.id }, async function (answer) {
+            await load();
+            say(answer.status === 'refunded'
+              ? 'The gift is cancelled and your money is on its way back. It can take a few days to show.'
+              : 'The gift is cancelled. Your refund will be sent within the hour.', true);
+          });
+        }));
+        inline.hidden = false;
+      }));
+    }
+    if (v.portal) {
+      actions.appendChild(button(gift.renews ? 'Change card or stop renewing' : 'Billing', 'quiet', function () {
+        act({ action: 'portal', token: token, gift: gift.id }, async function (answer) {
+          if (G.isPortalUrl(answer.url)) location.assign(answer.url);
+          else say("The page couldn't be opened. Please try again.");
+        });
+      }));
+    }
+    if (actions.childNodes.length) li.appendChild(actions);
+    li.appendChild(inline);
+    return li;
+  }
+
+  async function load() {
+    var answer = await call({ action: 'list', token: token });
+    if (!answer) { show('list'); say("We couldn't reach Circle. Check your connection and try again."); return; }
+    if (answer.code) {
+      var r = G.refusal(answer);
+      if (r.signOut) signOut(); else show('list');
+      say(r.text);
+      return;
+    }
+    var holder = byId('gifts');
+    holder.textContent = '';
+    (answer.gifts || []).forEach(function (g) { holder.appendChild(giftCard(g)); });
+    byId('empty').hidden = (answer.gifts || []).length > 0;
+    show('list');
+  }
+
+  byId('ask').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var email = byId('email').value.trim();
+    if (!G.looksLikeEmail(email)) { say('Enter your email address.'); byId('email').focus(); return; }
+    act({ action: 'link', email: email }, async function () {
+      byId('email').value = '';
+      say('If this address paid for a gift, we\'ve emailed it a link. The link works for 2 hours. Check your spam folder too.', true);
+    });
+  });
+  byId('leave').addEventListener('click', function () { say(''); signOut(); });
+
+  if (token) { show('loading'); load(); } else show('ask');
+})();
+</script>
+</body>
+</html>
