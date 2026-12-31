@@ -76,13 +76,31 @@
       answer = answer || {};
       if (isCheckoutUrl(answer.url)) return { go: answer.url };
       if (answer.code === 'bad_phone') return { text: 'Enter a 10-digit US mobile number.', field: 'phone' };
+      if (answer.code === 'bad_name') return { text: 'Enter your name, so they know who the gift is from.', field: 'giver' };
+      if (answer.code === 'link_expired') return { text: 'This page was open too long, and you haven\'t been charged. Open Gifts in the Circle app again.' };
       if (answer.code === 'too_many') return { text: 'Too many gifts were started for this number today. Please try again tomorrow. You haven\'t been charged.' };
       return { text: 'Checkout couldn\'t be opened, and you haven\'t been charged. Please try again.' };
     }
 
+    // A member who opens this page from the Circle app comes with a
+    // checkout token in the link's fragment (#t=..., as plans.html): the
+    // gift is then saved as theirs and shows in the app's Gifts list. A
+    // fragment is never sent to this site's host. Anything else: null.
+    function tokenFrom(hash) {
+      var m = /^#(?:[^#]*&)?t=([0-9a-f]{64})(?:&|$)/.exec(String(hash || ''));
+      return m ? m[1] : null;
+    }
+    // Good for one checkout: an answer that spent it hands over the next.
+    function nextToken(answer, current) {
+      var fresh = answer && answer.retryToken;
+      return typeof fresh === 'string' && /^[0-9a-f]{64}$/.test(fresh) ? fresh : current;
+    }
+
+    var token = tokenFrom(location.hash);
+    // The token is kept in memory only, never in the address bar or history.
     if (location.search || location.hash) history.replaceState(null, '', location.pathname);
 
-    return { CONFIG: CONFIG, apiFor: apiFor, isCheckoutUrl: isCheckoutUrl, usPhone: usPhone, outcome: outcome };
+    return { CONFIG: CONFIG, apiFor: apiFor, isCheckoutUrl: isCheckoutUrl, usPhone: usPhone, outcome: outcome, tokenFrom: tokenFrom, nextToken: nextToken, token: token };
   })();
 </script>
 <style>
@@ -274,7 +292,7 @@
     <div class="field">
       <label for="phone">Their mobile number</label>
       <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(312) 555-0142" aria-describedby="phone-hint phone-error" required>
-      <span id="phone-hint" class="hint">A US number. They accept the gift in the Circle app, with a code texted to this number.</span>
+      <span id="phone-hint" class="hint">A US number. They accept the gift in the Circle app, with a code texted to this number. If they already have a Circle plan, your gift adds one year after it ends.</span>
       <span id="phone-error" class="field-error" hidden>Enter a 10-digit US mobile number.</span>
     </div>
 
@@ -289,9 +307,10 @@
     </fieldset>
 
     <div class="field">
-      <label for="giver">Your name <span class="hint">(optional)</span></label>
-      <input id="giver" name="giver" type="text" autocomplete="name" maxlength="60" aria-describedby="giver-hint">
+      <label for="giver">Your name</label>
+      <input id="giver" name="giver" type="text" autocomplete="name" maxlength="60" aria-describedby="giver-hint giver-error" required>
       <span id="giver-hint" class="hint">Shown to them with the gift, so they know who it is from.</span>
+      <span id="giver-error" class="field-error" hidden>Enter your name, so they know who the gift is from.</span>
     </div>
 
     <button id="pay" type="submit" class="btn">Continue to payment</button>
@@ -378,6 +397,16 @@
   }
   byId('phone').addEventListener('input', function () { phoneWrong(false); });
 
+  function giverWrong(wrong) {
+    byId('giver').setAttribute('aria-invalid', wrong ? 'true' : 'false');
+    byId('giver-error').hidden = !wrong;
+    if (wrong) byId('giver').focus();
+  }
+  byId('giver').addEventListener('input', function () { giverWrong(false); });
+
+  // Who gives it, when the page was opened from the Circle app (else null).
+  var token = G.token;
+
   function setBusy(on) {
     busy = on;
     byId('pay').disabled = on;
@@ -391,6 +420,8 @@
     say('');
     var phone = G.usPhone(byId('phone').value);
     if (!phone) { phoneWrong(true); return; }
+    var giver = byId('giver').value.trim().slice(0, C.nameMax);
+    if (!giver) { giverWrong(true); return; }
     setBusy(true);
     var stop = new AbortController();
     var timer = setTimeout(function () { stop.abort(); }, C.timeoutMs);
@@ -403,7 +434,8 @@
           phone: phone,
           plan: picked('plan'),
           kind: picked('kind'),
-          giverName: byId('giver').value.trim().slice(0, C.nameMax)
+          giverName: giver,
+          token: token || undefined
         }),
         signal: stop.signal
       });
@@ -415,6 +447,7 @@
     } finally {
       clearTimeout(timer);
     }
+    token = G.nextToken(answer, token);
     var next = G.outcome(answer);
     if (next.go) {
       location.assign(next.go);
@@ -422,6 +455,7 @@
     }
     setBusy(false);
     if (next.field === 'phone') phoneWrong(true);
+    else if (next.field === 'giver') giverWrong(true);
     else say(next.text);
   });
 
